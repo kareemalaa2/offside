@@ -14,6 +14,7 @@ import * as reports from './views/reports.js';
 import * as closing from './views/closing.js';
 import * as bookings from './views/bookings.js';
 import * as customers from './views/customers.js';
+import { cleanupActions } from './views/dataCleanup.js';
 
 const VIEWS = { home, log, acc: accounts, set: settings, inv: inventory, rep: reports, clos: closing, book: bookings, cust: customers };
 
@@ -76,6 +77,7 @@ const ACTIONS = {
   ...bookings.actions,
   ...customers.actions,
   ...alertActions,
+  ...cleanupActions,
   alertEnd(d) {
     alertActions.dismissAlert({ id: d.id, k: 'over' });
     sessionActions.askEnd(d);
