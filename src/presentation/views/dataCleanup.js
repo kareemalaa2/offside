@@ -1,11 +1,13 @@
 // Presentation: "delete history / data" (Settings). Always asks for the admin password.
 import { HISTORY_KINDS } from '../../domain/history.js';
+import { CONFIRM_WORD } from '../../application/services/history.js';
 import { ctx } from '../context.js';
 import { $, $$, toast, openModal, hideModal } from '../ui.js';
 
 export const cleanupBox = () => `<div class="box danger-box"><b>🗑 حذف السجلات والبيانات</b>
   <p class="sm mut">مسح السجل القديم أو أي بيانات (جلسات منتهية، مبيعات، مصروفات، خزنة، مخزون، حجوزات، عملاء) – كله أو اللي أقدم من تاريخ معيّن. بيطلب باسورد الإدارة، والمسح بيتشال من كل الأجهزة.</p>
-  <button class="btn danger" data-act="openCleanup">🗑 حذف السجلات…</button></div>`;
+  <div class="row"><button class="btn danger" data-act="openCleanup">🗑 حذف السجلات…</button>
+    <button class="btn danger" data-act="openWipe">☢ مسح كل البيانات…</button></div></div>`;
 
 const selectedKeys = () => $$('.clean-kind:checked').map((x) => x.value);
 const beforeTs = () => {
@@ -60,6 +62,35 @@ export const cleanupActions = {
   cleanSelectAll(d, el) {
     $$('.clean-kind').forEach((x) => (x.checked = el.checked));
     refreshCounts();
+  },
+  openWipe() {
+    const n = ctx.svc.history.recordCount();
+    openModal(`<h3>☢ مسح كل البيانات</h3>
+      <p class="warn sm">⚠ ده بيمسح كل حاجة نهائياً من السحابة ومن كل الأجهزة – ومش بيرجع. اعمل نسخة احتياطية الأول.</p>
+      <label class="check wipe-opt"><input type="radio" name="wipeMode" value="records" checked>
+        <span><b>مسح كل السجلات</b> (${n} سجل)<br><small class="mut">الجلسات (حتى الشغالة)، المبيعات، المصروفات، الخزنة والتقفيلات، المشتريات وحركة المخزون، الحجوزات، العملاء. الأجهزة والأسعار وقائمة المشروبات وبيانات المحل بتفضل.</small></span></label>
+      <label class="check wipe-opt"><input type="radio" name="wipeMode" value="factory">
+        <span><b>إعادة ضبط كاملة (زي تطبيق جديد)</b><br><small class="mut">كل السجلات + الأجهزة والأسعار والمشروبات وبيانات المحل يرجعوا للإعدادات الأصلية. باسورد الإدارة وحسابات الدخول بيفضلوا زي ما هم.</small></span></label>
+      <label>اكتب كلمة <b class="red">${CONFIRM_WORD}</b> للتأكيد</label>
+      <input id="wipeConfirm" class="w100" autocomplete="off">
+      <label>باسورد الإدارة</label>
+      <input id="wipePw" type="password" inputmode="numeric" autocomplete="off" class="w100">
+      <div class="row">
+        <button class="btn" data-act="exportFile">💾 نسخة احتياطية الأول</button>
+        <button class="btn danger grow" data-act="doWipe">☢ مسح نهائي</button>
+        <button class="btn g" data-act="closeModal">إلغاء</button>
+      </div>`);
+  },
+  doWipe() {
+    const mode = $('[name=wipeMode]:checked')?.value || 'records';
+    const r = ctx.svc.history.wipe({ mode, password: $('#wipePw').value, confirm: $('#wipeConfirm').value });
+    if (!r.ok) {
+      $('#wipePw').value = '';
+      return toast(r.error);
+    }
+    hideModal();
+    ctx.render();
+    toast(mode === 'factory' ? 'تمت إعادة الضبط بالكامل ✔' : `تم مسح ${r.value} سجل ✔`);
   },
   doCleanup() {
     const before = beforeTs();
