@@ -103,6 +103,17 @@ export async function registerForPush() {
 
 async function notifyPhone(list) {
   if (!notificationsOn()) return;
+  // Windows program (OFFSIDE-Setup.exe): native Windows notifications
+  if (/Electron/i.test(navigator.userAgent)) {
+    for (const a of list)
+      new Notification(title(a), {
+        body: a.kind === 'over' ? 'الوقت المحدد خلص' : `المتبقي ${dur(a.left)}`,
+        tag: 'offside-' + a.s.id,
+        icon: 'icons/icon-192.png',
+        requireInteraction: a.kind === 'over',
+      });
+    return;
+  }
   try {
     const reg = await navigator.serviceWorker.ready;
     for (const a of list)
