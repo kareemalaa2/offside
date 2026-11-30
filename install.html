@@ -91,14 +91,29 @@
     <p class="note">أو ثبّت ملف الـ APK لو صاحب المحل بعتهولك.</p>
   </section>
 
+  <!-- desktop: install on this computer -->
+  <section class="card" id="pc" hidden>
+    <h2>💻 التثبيت على الكمبيوتر (ويندوز / ماك)</h2>
+    <button class="btn" id="install-btn-pc" type="button" hidden style="width:100%;border:0;font-family:inherit;margin-bottom:10px">⬇ تثبيت OFFSIDE على الكمبيوتر ده</button>
+    <ol>
+      <li><span>افتح الصفحة دي من <b>Microsoft Edge</b> أو <b>Google Chrome</b>.</span></li>
+      <li><span>دوس على زرار التثبيت فوق – أو على أيقونة التثبيت
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 8v6M9 11l3 3 3-3M8 21h8"/></svg></span>
+        في آخر شريط العنوان، أو من القايمة <b>⋯</b> / <b>⋮</b> اختار <b>التطبيقات ← تثبيت OFFSIDE</b>.</span></li>
+      <li><span>هتلاقي <b>OFFSIDE</b> في قايمة <b>Start</b> وعلى سطح المكتب، وتقدر تثبّته في شريط المهام (Pin to taskbar). بيفتح في نافذة لوحده زي أي برنامج.</span></li>
+      <li><span>كليك يمين على أيقونته في شريط المهام بيوريك اختصارات: السجل، الحجوزات، العملاء.</span></li>
+      <li><span>من <b>الإعدادات</b> فعّل <b>🔔 الإشعارات</b> علشان توصلك تنبيهات الأجهزة على الكمبيوتر.</span></li>
+    </ol>
+    <a class="btn g" href="./">أو افتح OFFSIDE في المتصفح من غير تثبيت</a>
+  </section>
+
   <!-- desktop: show QR to scan with the phone -->
   <section class="card center" id="desktop" hidden>
-    <h2>📷 امسح الكود بكاميرا الموبايل</h2>
+    <h2>📱 للتثبيت على الموبايل: امسح الكود بالكاميرا</h2>
     <div id="qr"></div>
     <p class="note">أو ابعت الرابط ده للموبايل:</p>
     <p><code id="link2"></code></p>
     <button class="btn g" id="copy2" type="button">📋 نسخ الرابط</button>
-    <a class="btn g" href="./">أو افتح OFFSIDE على الكمبيوتر</a>
   </section>
 
   <section class="card" id="share" hidden>
@@ -138,7 +153,7 @@
   if (standalone) show('installed');
   else if (isIOS) show(isSafari ? 'ios' : 'ios-other');
   else if (isAndroid) show('android');
-  else { show('desktop'); qr('qr'); }
+  else { show('pc'); show('desktop'); qr('qr'); }
   if (!standalone && (isIOS || isAndroid)) { show('share'); qr('qr2'); }
 
   // Android Chrome: real install button
@@ -147,13 +162,20 @@
     e.preventDefault();
     promptEvt = e;
     document.getElementById('install-btn').hidden = false;
+    document.getElementById('install-btn-pc').hidden = false;
   });
-  document.getElementById('install-btn').onclick = async () => {
+  const doInstall = async () => {
     if (!promptEvt) return;
     promptEvt.prompt();
     await promptEvt.userChoice;
     promptEvt = null;
   };
+  document.getElementById('install-btn').onclick = doInstall;
+  document.getElementById('install-btn-pc').onclick = doInstall;
+  addEventListener('appinstalled', () => {
+    document.querySelectorAll('main section').forEach((x) => (x.hidden = true));
+    show('installed');
+  });
 </script>
 </body>
 </html>
