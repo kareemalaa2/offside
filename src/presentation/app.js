@@ -169,6 +169,10 @@ export function applyRemote(remote) {
 export function startApp() {
   ctx.render = render;
   bindEvents();
+  // taskbar / home-screen shortcuts open a screen directly: ./?view=log
+  const wanted = new URLSearchParams(location.search).get('view');
+  if (wanted && VIEWS[wanted] && !PROTECTED.has(wanted)) ui.view = wanted;
+  if (wanted) history.replaceState(null, '', location.pathname);
   render();
   tick();
   setInterval(tick, 1000);
