@@ -28,6 +28,11 @@ header {
 .sync { margin-inline-start: auto; font-size: 11px; padding: 2px 8px; border-radius: 20px; background: #222; white-space: nowrap; }
 .sync.ok { color: var(--ok); } .sync.pending { color: var(--warn); } .sync.offline { color: var(--red2); }
 .sync:empty { display: none; }
+.btn.danger { background: #7f1d1d; border-color: #b91c1c; color: #fff; font-weight: 700; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.danger-box { border-color: #7f1d1d; }
+.clean-list { display: grid; gap: 6px; margin: 4px 0 8px; }
+.clean-list .check { font-size: 14px; color: var(--tx); }
 .install-app { margin-inline-start: auto; min-height: 32px; padding: 4px 12px; white-space: nowrap; }
 .install-app[hidden] { display: none; }
 .install-app:not([hidden]) ~ .sync { margin-inline-start: 0; }
