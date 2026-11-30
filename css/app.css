@@ -273,3 +273,5 @@ tr.empty td { color: var(--mut); text-align: center; }
   .mb * { color: #000 !important; }
   .np, .mb .row, .mb label { display: none !important; }
 }
+.wipe-opt { align-items: flex-start !important; gap: 8px; margin: 8px 0 !important; padding: 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--tx); font-size: 14px; }
+.wipe-opt input { margin-top: 4px; flex: 0 0 auto; }
