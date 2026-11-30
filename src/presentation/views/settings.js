@@ -6,6 +6,7 @@ import { $, toast, saveFile, copyText } from '../ui.js';
 import { options } from '../components.js';
 import { notificationsSupported, notificationsOn, enableNotifications } from '../alerts.js';
 import { isViewer } from '../permissions.js';
+import { cleanupBox } from './dataCleanup.js';
 
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -81,7 +82,8 @@ export function render() {
     <details><summary class="mut sm">نسخ / لصق كنص</summary>
       <textarea id="bk" rows="4" class="w100"></textarea>
       <div class="row"><button class="btn" data-act="copyBackup">نسخ</button><button class="btn g" data-act="importText">استيراد النص</button></div></details>
-  </div>`;
+  </div>
+  ${cleanupBox()}`;
 }
 
 function importData(text) {
