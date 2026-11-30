@@ -1,0 +1,47 @@
+# Builds OFFSIDE-Setup.exe (Windows installer) on GitHub's free Windows servers
+# and publishes it at: https://github.com/kareemalaa2/offside/releases/latest/download/OFFSIDE-Setup.exe
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build installer
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+
+      - name: Keep a copy as build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OFFSIDE-Setup
+          path: desktop/dist/OFFSIDE-Setup.exe
+
+      - name: Publish download link (GitHub Release)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete desktop --yes --cleanup-tag || true
+          gh release create desktop desktop/dist/OFFSIDE-Setup.exe \
+            --title "OFFSIDE for Windows" \
+            --notes "Windows installer for OFFSIDE. Download OFFSIDE-Setup.exe and run it." \
+            --latest
