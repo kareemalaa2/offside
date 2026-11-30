@@ -88,6 +88,29 @@ cloud.onAuth(async (user) => {
   }, setSync);
 });
 
+// iPhone in Safari (not installed yet): suggest installing to the Home Screen
+(function iosInstallBanner() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let dismissed = false;
+  try {
+    dismissed = localStorage.getItem('offside_install_banner') === 'x';
+  } catch {
+    /* ignore */
+  }
+  const el = $('#install-banner');
+  if (!el || !isIOS || standalone || dismissed) return;
+  el.hidden = false;
+  $('#install-banner-x').addEventListener('click', () => {
+    el.hidden = true;
+    try {
+      localStorage.setItem('offside_install_banner', 'x');
+    } catch {
+      /* ignore */
+    }
+  });
+})();
+
 // Android/desktop Chrome: keep the install prompt for the "تثبيت الآن" button
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
