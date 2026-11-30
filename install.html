@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>تثبيت OFFSIDE</title>
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; --bg: #0b0b0d; --card: #16161a; --line: #2a2a30; --red: #e11d2e; --red2: #ff4757; --tx: #f2f2f4; --mut: #9a9aa5; --ok: #22c55e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--tx); font-family: Cairo, Tahoma, system-ui, sans-serif; line-height: 1.7;
+      padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px); }
+    main { max-width: 560px; margin: auto; }
+    header { text-align: center; margin-bottom: 18px; }
+    header img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 8px 30px #e11d2e44; }
+    h1 { margin: 10px 0 0; font-size: 30px; letter-spacing: 3px; color: var(--red2); direction: ltr; }
+    header p { margin: 4px 0 0; color: var(--mut); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 18px; }
+    ol { margin: 0; padding-inline-start: 0; list-style: none; counter-reset: s; }
+    ol li { counter-increment: s; display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+    ol li:last-child { border-bottom: 0; }
+    ol li::before { content: counter(s); flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--red); display: grid; place-items: center; font-weight: 800; font-size: 14px; margin-top: 2px; }
+    .ic { display: inline-flex; vertical-align: middle; background: #26262d; border-radius: 6px; padding: 2px 6px; margin: 0 2px; }
+    .ic svg { width: 18px; height: 18px; }
+    .btn { display: block; text-align: center; background: var(--red); color: #fff; text-decoration: none; font-weight: 700; padding: 14px; border-radius: 12px; font-size: 17px; }
+    .btn.g { background: transparent; border: 1px solid var(--line); color: var(--tx); margin-top: 8px; font-weight: 600; font-size: 15px; }
+    .note { color: var(--mut); font-size: 13px; }
+    .warn { border-color: #f59e0b; }
+    .warn b { color: #f59e0b; }
+    .ok { border-color: var(--ok); }
+    #qr { background: #fff; border-radius: 12px; padding: 10px; width: 220px; height: 220px; margin: 8px auto; }
+    #qr svg { width: 100%; height: 100%; display: block; }
+    .center { text-align: center; }
+    code { direction: ltr; display: inline-block; background: #26262d; padding: 1px 8px; border-radius: 6px; font-size: 13px; word-break: break-all; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/apple-touch-icon.png" alt="">
+    <h1>OFFSIDE</h1>
+    <p>تطبيق إدارة محل البلايستيشن – بيتثبت على الموبايل من غير App Store</p>
+  </header>
+
+  <!-- already installed -->
+  <section class="card ok" id="installed" hidden>
+    <h2>✔ التطبيق متثبت عندك</h2>
+    <a class="btn" href="./">افتح OFFSIDE</a>
+  </section>
+
+  <!-- iPhone, not Safari -->
+  <section class="card warn" id="ios-other" hidden>
+    <h2>⚠ افتح الصفحة دي من <b>Safari</b></h2>
+    <p class="note">على الآيفون التثبيت بيشتغل من متصفح Safari (البوصلة الزرقا). انسخ الرابط وافتحه في Safari:</p>
+    <p class="center"><code id="link1"></code></p>
+    <button class="btn g" id="copy1" type="button">📋 نسخ الرابط</button>
+  </section>
+
+  <!-- iPhone Safari -->
+  <section class="card" id="ios" hidden>
+    <h2>📱 التثبيت على الآيفون</h2>
+    <ol>
+      <li><span>دوس على زرار <b>المشاركة</b>
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></span>
+        في شريط Safari (تحت في النص، أو فوق جنب العنوان على الشاشات الكبيرة).</span></li>
+      <li><span>انزل في القايمة واختار <b>إضافة إلى الشاشة الرئيسية</b>
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f4" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>
+        (Add to Home Screen). لو مش ظاهرة دوس <b>تعديل الإجراءات</b> في آخر القايمة وضيفها.</span></li>
+      <li><span>اتأكد إن <b>فتح كتطبيق ويب</b> (Open as Web App) شغال لو ظهر، وبعدين دوس <b>إضافة</b> فوق.</span></li>
+      <li><span>افتح <b>OFFSIDE</b> من أيقونته على الشاشة الرئيسية (مش من Safari) وسجّل دخولك.</span></li>
+      <li><span>من <b>الإعدادات</b> دوس <b>🔔 تفعيل الإشعارات</b> ووافق – علشان توصلك الإشعارات حتى والتطبيق مقفول.</span></li>
+    </ol>
+    <p class="note">محتاج iOS 16.4 أو أحدث للإشعارات. التطبيق بيتحدّث لوحده ومش بينتهي.</p>
+  </section>
+
+  <!-- Android -->
+  <section class="card" id="android" hidden>
+    <h2>🤖 التثبيت على أندرويد</h2>
+    <ol>
+      <li><span>افتح الصفحة دي من <b>Chrome</b>.</span></li>
+      <li><span>دوس على زرار التثبيت تحت، أو من قايمة Chrome <b>⋮</b> اختار <b>تثبيت التطبيق</b> (Install app).</span></li>
+      <li><span>افتح OFFSIDE من أيقونته وسجّل دخولك، وفعّل الإشعارات من الإعدادات.</span></li>
+    </ol>
+    <button class="btn" id="install-btn" type="button" hidden style="margin-top:10px;width:100%;border:0;font-family:inherit">⬇ تثبيت OFFSIDE</button>
+    <p class="note">أو ثبّت ملف الـ APK لو صاحب المحل بعتهولك.</p>
+  </section>
+
+  <!-- desktop: show QR to scan with the phone -->
+  <section class="card center" id="desktop" hidden>
+    <h2>📷 امسح الكود بكاميرا الموبايل</h2>
+    <div id="qr"></div>
+    <p class="note">أو ابعت الرابط ده للموبايل:</p>
+    <p><code id="link2"></code></p>
+    <button class="btn g" id="copy2" type="button">📋 نسخ الرابط</button>
+    <a class="btn g" href="./">أو افتح OFFSIDE على الكمبيوتر</a>
+  </section>
+
+  <section class="card" id="share" hidden>
+    <h2>📤 ابعت التطبيق لحد تاني</h2>
+    <p class="note">ابعت الرابط ده (لنفس الصفحة دي) لأي حد من الموظفين:</p>
+    <p class="center"><code id="link3"></code></p>
+    <div id="qr2" style="background:#fff;border-radius:12px;padding:8px;width:160px;height:160px;margin:8px auto"></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+  const PAGE = new URL('install.html', location.href).href;
+  const ua = navigator.userAgent;
+  const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /android/i.test(ua);
+  const isSafari = isIOS && /safari/i.test(ua) && !/crios|fxios|edgios|opios|gsa\//i.test(ua);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const show = (id) => (document.getElementById(id).hidden = false);
+
+  for (const id of ['link1', 'link2', 'link3']) document.getElementById(id).textContent = PAGE;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(PAGE); alert('تم نسخ الرابط'); } catch { prompt('انسخ الرابط:', PAGE); }
+  };
+  document.getElementById('copy1').onclick = copy;
+  document.getElementById('copy2').onclick = copy;
+
+  function qr(el, size) {
+    try {
+      const q = qrcode(0, 'M');
+      q.addData(PAGE);
+      q.make();
+      document.getElementById(el).innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    } catch { document.getElementById(el).hidden = true; }
+  }
+
+  if (standalone) show('installed');
+  else if (isIOS) show(isSafari ? 'ios' : 'ios-other');
+  else if (isAndroid) show('android');
+  else { show('desktop'); qr('qr'); }
+  if (!standalone && (isIOS || isAndroid)) { show('share'); qr('qr2'); }
+
+  // Android Chrome: real install button
+  let promptEvt = null;
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    promptEvt = e;
+    document.getElementById('install-btn').hidden = false;
+  });
+  document.getElementById('install-btn').onclick = async () => {
+    if (!promptEvt) return;
+    promptEvt.prompt();
+    await promptEvt.userChoice;
+    promptEvt = null;
+  };
+</script>
+</body>
+</html>
