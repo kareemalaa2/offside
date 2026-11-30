@@ -112,10 +112,26 @@ cloud.onAuth(async (user) => {
 })();
 
 // Android/desktop Chrome: keep the install prompt for the "تثبيت الآن" button
+// Desktop (Edge/Chrome) + Android: "Install app" button in the header
+const installBtn = $('#install-app');
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   ui.installPrompt = e;
+  if (installBtn) installBtn.hidden = false;
   if (started && ui.view === 'set') render();
+});
+installBtn?.addEventListener('click', async () => {
+  const p = ui.installPrompt;
+  if (!p) return;
+  p.prompt();
+  await p.userChoice;
+  ui.installPrompt = null;
+  installBtn.hidden = true;
+});
+window.addEventListener('appinstalled', () => {
+  ui.installPrompt = null;
+  if (installBtn) installBtn.hidden = true;
+  toast('تم تثبيت OFFSIDE ✔ – هتلاقيه في قايمة Start وعلى سطح المكتب');
 });
 
 // Offline support
