@@ -16,7 +16,7 @@ function installBox() {
     ? 'افتح الصفحة من Safari ← زر المشاركة <b>⬆</b> ← <b>إضافة إلى الشاشة الرئيسية</b>.'
     : 'من قائمة Chrome <b>⋮</b> ← <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.';
   return `<div class="box"><b>📲 تثبيت التطبيق على الموبايل</b><p class="sm">${how} بعد التثبيت بيشتغل من غير إنترنت.</p>
-    ${ui.installPrompt ? '<button class="btn r" data-act="installApp">تثبيت الآن</button>' : ''}</div>`;
+    <div class="row">${ui.installPrompt ? '<button class="btn r" data-act="installApp">تثبيت الآن</button>' : ''}<a class="btn" href="install.html">📲 صفحة التثبيت (خطوات + QR)</a></div></div>`;
 }
 
 function notifyBox() {
