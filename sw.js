@@ -1,6 +1,6 @@
 // Service worker: makes the app open and work with no internet.
 // Bump VERSION whenever you change any file so phones pick up the update.
-const VERSION = 'offside-v2.7.0';
+const VERSION = 'offside-v2.8.0';
 const SHELL = [
   './',
   './index.html',
@@ -27,6 +27,9 @@ const SHELL = [
   './src/domain/inventory.js',
   './src/domain/cash.js',
   './src/domain/customers.js',
+  './src/domain/history.js',
+  './src/application/services/history.js',
+  './src/presentation/views/dataCleanup.js',
   './src/application/store.js',
   './src/application/services/index.js',
   './src/application/services/sessions.js',
