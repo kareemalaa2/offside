@@ -1,6 +1,6 @@
 // Presentation: reusable HTML building blocks.
 import { esc, fmt, dur, fmtTime } from '../core/utils.js';
-import { MODE, PAY } from '../core/labels.js';
+import { MODE, PAY, tierTag } from '../core/labels.js';
 import { segments, elapsed, sessionTotal, ceilingDiff } from '../domain/pricing.js';
 import { sessionNo } from '../domain/period.js';
 
@@ -50,7 +50,7 @@ export function invoiceHtml(S, s, now = Date.now()) {
   const brow = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
   return `<div class="inv">
     ${row(`${esc(st.shop)} ${esc(st.phone)}`, esc(st.addr))}
-    ${row('الجهاز', `${esc(s.dn)} (${s.dt.toUpperCase()})`)}
+    ${row('الجهاز', `${esc(s.dn)} (${s.dt.toUpperCase()})${tierTag(s) ? ' • ⭐ VIP' : ''}`)}
     ${segments(s, st, now).map((g) => brow(`${MODE[g.mode]} – ${dur(g.ms)} (${g.rate} ج/س)`, fmt(g.c) + ' ج')).join('')}
     ${(s.items || []).map((i) => brow(`🥤 ${esc(i.n)} × ${i.q}`, fmt(i.p * i.q) + ' ج')).join('')}
     ${s.customer ? row('العميل', esc(s.customer)) : ''}
@@ -70,7 +70,7 @@ export function invoiceText(S, s, now = Date.now()) {
     st.phone && `📞 ${st.phone}`,
     st.addr && `📍 ${st.addr}`,
     '----------------',
-    `فاتورة #${sessionNo(s)} – ${s.dn}`,
+    `فاتورة #${sessionNo(s)} – ${s.dn}${tierTag(s) ? ' (VIP)' : ''}`,
     ...segments(s, st, now).map((g) => `${MODE[g.mode]} ${dur(g.ms)} = ${fmt(g.c)} ج`),
     ...(s.items || []).map((i) => `${i.n} × ${i.q} = ${fmt(i.p * i.q)} ج`),
     s.adj ? `تعديل: ${fmt(s.adj)} ج` : '',

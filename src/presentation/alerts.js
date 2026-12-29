@@ -7,7 +7,7 @@
 //   dismissing "soon" still lets "over" pop up later.
 // - When the app is in the background, a phone notification is sent (if allowed).
 import { esc, dur } from '../core/utils.js';
-import { MODE } from '../core/labels.js';
+import { MODE, tierTag } from '../core/labels.js';
 import { sessionNo } from '../domain/period.js';
 import { ctx } from './context.js';
 import { $, beep } from './ui.js';
@@ -54,7 +54,7 @@ function cardHtml(a) {
   return `<div class="alert-card ${over ? 'over' : 'soon'}">
     <div class="alert-title">${esc(title(a))}</div>
     <div class="alert-time">${over ? '+' + dur(-a.left) : dur(a.left)}</div>
-    <div class="alert-sub">${over ? 'متجاوز الوقت المحدد' : 'المتبقي على انتهاء الجلسة'} • جلسة #${sessionNo(s)} • ${MODE[s.mode]}${s.customer ? ' • ' + esc(s.customer) : ''}</div>
+    <div class="alert-sub">${over ? 'متجاوز الوقت المحدد' : 'المتبقي على انتهاء الجلسة'} • جلسة #${sessionNo(s)} • ${MODE[s.mode]}${tierTag(s) ? ' • VIP' : ''}${s.customer ? ' • ' + esc(s.customer) : ''}</div>
     <div class="row">
       <button class="btn big grow" data-act="dismissAlert" data-id="${s.id}" data-k="${a.kind}">✔ تمام، شفته</button>
       ${isViewer() ? '' : `<button class="btn r big" data-act="alertEnd" data-id="${s.id}">■ إنهاء الجلسة</button>`}
