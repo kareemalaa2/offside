@@ -1,6 +1,6 @@
 // Service worker: makes the app open and work with no internet.
 // Bump VERSION whenever you change any file so phones pick up the update.
-const VERSION = 'offside-v2.8.1';
+const VERSION = 'offside-v2.9.0';
 const SHELL = [
   './',
   './index.html',
