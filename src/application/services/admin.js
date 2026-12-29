@@ -8,9 +8,10 @@ export const settingsService = (store) => ({
       S.settings[key] = value;
     });
   },
-  setPrice(type, mode, value) {
+  setPrice(type, mode, value, tier = 'normal') {
     store.commit((S) => {
-      S.settings.prices[type][mode] = Math.max(0, num(value));
+      const table = tier === 'vip' ? 'vipPrices' : 'prices';
+      S.settings[table][type][mode] = Math.max(0, num(value));
     });
   },
   setDevice(id, key, value) {

@@ -5,14 +5,14 @@ import { findSession, findDevice, sessionNo } from '../../domain/period.js';
 import { findProduct, canTake, applyMove } from '../../domain/inventory.js';
 
 export const sessionService = (store) => ({
-  start({ deviceId, mode, plan, customer }) {
+  start({ deviceId, mode, tier, plan, customer }) {
     return store.commit((S) => {
       const d = findDevice(S, deviceId);
       if (!d) return fail('الجهاز غير موجود');
       if (S.sessions.some((s) => !s.end && s.dev === deviceId)) return fail('الجهاز مشغول بالفعل');
       const s = {
-        id: uid(), no: S.seq++, dev: d.id, dn: d.name, dt: d.type, mode,
-        rate: rateFor(S.settings, d.type, mode), plan: plan > 0 ? plan : 0,
+        id: uid(), no: S.seq++, dev: d.id, dn: d.name, dt: d.type, mode, tier: tier === 'vip' ? 'vip' : 'normal',
+        rate: rateFor(S.settings, d.type, mode, tier), plan: plan > 0 ? plan : 0,
         customer: (customer || '').trim(), start: Date.now(), paused: 0,
         status: 'running', pay: 'unpaid', amount: 0, adj: 0,
       };
@@ -50,7 +50,7 @@ export const sessionService = (store) => ({
       (s.segs = s.segs || []).push({ mode: s.mode, rate: s.rate, ms: t - (s.segBase || 0) });
       s.segBase = t;
       s.mode = next;
-      s.rate = rateFor(S.settings, s.dt, next);
+      s.rate = rateFor(S.settings, s.dt, next, s.tier);
     });
   },
 
@@ -76,14 +76,16 @@ export const sessionService = (store) => ({
     });
   },
 
-  edit(id, { customer, mode, adj, pay }) {
+  edit(id, { customer, mode, tier, adj, pay }) {
     store.commit((S) => {
       const s = findSession(S, id);
       if (!s) return;
       s.customer = customer.trim();
-      if (mode !== s.mode) {
+      const newTier = tier === 'vip' ? 'vip' : tier === 'normal' ? 'normal' : s.tier || 'normal';
+      if (mode !== s.mode || newTier !== (s.tier || 'normal')) {
         s.mode = mode;
-        s.rate = rateFor(S.settings, s.dt, mode);
+        s.tier = newTier;
+        s.rate = rateFor(S.settings, s.dt, mode, newTier);
       }
       s.adj = adj;
       if (s.end) {
