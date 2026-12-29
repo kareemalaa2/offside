@@ -136,5 +136,14 @@ window.addEventListener('appinstalled', () => {
 
 // Offline support
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // When a new version finishes installing it takes over this page: reload once so the
+  // update shows right away instead of on the next open.
+  const hadVersion = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadVersion || reloading) return;
+    reloading = true;
+    location.reload();
+  });
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
