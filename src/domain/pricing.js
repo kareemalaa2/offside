@@ -14,7 +14,9 @@ const roundMinutes = (m, mode) =>
   : mode === '15' ? Math.ceil(m / 15 - 1e-9) * 15
   : m;
 
-export const rateFor = (settings, type, mode) => +settings.prices?.[type]?.[mode] || 0;
+/** Hourly rate for a device type, Single/Multi and Normal/VIP. */
+export const rateFor = (settings, type, mode, tier = 'normal') =>
+  +(tier === 'vip' ? settings.vipPrices : settings.prices)?.[type]?.[mode] || 0;
 
 /**
  * Billing segments: one per Single/Multi switch plus the current one.
