@@ -13,6 +13,7 @@ export const defaultSettings = () => ({
   phone: '',
   addr: '',
   prices: { ps5: { single: 50, multi: 70 }, ps4: { single: 30, multi: 50 } },
+  vipPrices: { ps5: { single: 70, multi: 90 }, ps4: { single: 50, multi: 70 } },
   round: 'min',
   minMin: 0,
   alert: 5,

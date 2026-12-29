@@ -11,10 +11,17 @@ export function migrate(input) {
   const S = isValidBackup(input) ? input : createDefaultState();
 
   const base = defaultSettings();
+  const savedVip = S.settings?.vipPrices || {}; // before defaults are merged in
   S.settings = { ...base, ...(S.settings || {}) };
   S.settings.prices = { ...base.prices, ...(S.settings.prices || {}) };
   for (const t of Object.keys(base.prices))
     S.settings.prices[t] = { ...base.prices[t], ...(S.settings.prices[t] || {}) };
+  // VIP prices (added later): start at the normal price + 20 if the shop never set them
+  S.settings.vipPrices = { ...savedVip };
+  for (const t of Object.keys(base.prices)) {
+    const n = S.settings.prices[t];
+    S.settings.vipPrices[t] = { single: +n.single + 20, multi: +n.multi + 20, ...(savedVip[t] || {}) };
+  }
 
   if (!Array.isArray(S.drinks)) S.drinks = defaultDrinks();
   for (const d of S.drinks) {
