@@ -51,9 +51,11 @@ export function render() {
     <div><label>الهاتف</label><input class="w100" type="tel" value="${esc(st.phone)}" data-change="setSetting" data-k="phone"></div></div>
     <label>العنوان</label><input class="w100" value="${esc(st.addr)}" data-change="setSetting" data-k="addr"></div>
 
-  <div class="box"><b>الأسعار (جنيه / ساعة) – تسري على الجلسات الجديدة</b><div class="grid">
-    ${DEVICE_TYPES.flatMap((t) => ['single', 'multi'].map((m) => `<div><label>${t.toUpperCase()} – ${MODE[m]}</label><input type="number" inputmode="decimal" min="0" class="w100" value="${st.prices[t][m]}" data-change="setPrice" data-t="${t}" data-m="${m}"></div>`)).join('')}
-  </div></div>
+  <div class="box"><b>الأسعار (جنيه / ساعة) – تسري على الجلسات الجديدة</b>
+    ${[['normal', 'عادي', 'prices'], ['vip', '⭐ VIP', 'vipPrices']].map(([tier, label, table]) => `
+    <p class="price-head ${tier === 'vip' ? 'vip-txt' : ''}"><b>${label}</b></p>
+    <div class="grid">${DEVICE_TYPES.flatMap((t) => ['single', 'multi'].map((m) => `<div><label>${t.toUpperCase()} – ${MODE[m]}</label><input type="number" inputmode="decimal" min="0" class="w100" value="${st[table][t][m]}" data-change="setPrice" data-t="${t}" data-m="${m}" data-tier="${tier}"></div>`)).join('')}</div>`).join('')}
+  </div>
 
   <div class="box"><b>قواعد الحساب</b><div class="two">
     <div><label>تقريب الوقت</label><select class="w100" data-change="setSetting" data-k="round">${options(ROUND_OPTIONS, st.round)}</select></div>
@@ -107,7 +109,7 @@ export const actions = {
   },
   setSettingNum: (d, el) => ctx.svc.settings.set(d.k, num(el.value)),
   setCeil: (d, el) => ctx.svc.settings.set('ceil', el.value === '1'),
-  setPrice: (d, el) => ctx.svc.settings.setPrice(d.t, d.m, el.value),
+  setPrice: (d, el) => ctx.svc.settings.setPrice(d.t, d.m, el.value, d.tier),
   setDevice: (d, el) => ctx.svc.settings.setDevice(d.id, d.k, el.type === 'checkbox' ? el.checked : el.value),
   addDevice() {
     ctx.svc.settings.addDevice();

@@ -41,7 +41,7 @@ export function render() {
     </div>
     <div class="grid two-col mt">
       <div class="box"><b>إيرادات كل جهاز</b>${bars(by((s) => s.dn))}</div>
-      <div class="box"><b>PS5 مقابل PS4</b>${bars(by((s) => s.dt.toUpperCase()))}<b>Single مقابل Multi</b>${bars(by((s) => MODE[s.mode]))}</div>
+      <div class="box"><b>PS5 مقابل PS4</b>${bars(by((s) => s.dt.toUpperCase()))}<b>Single مقابل Multi</b>${bars(by((s) => MODE[s.mode]))}<b>VIP مقابل عادي</b>${bars(by((s) => (s.tier === 'vip' ? 'VIP' : 'عادي')))}</div>
       <div class="box"><b>الأكثر استخداماً (ساعات)</b>${bars(hours, 'س')}</div>
     </div>
     <h2>المصروفات</h2>

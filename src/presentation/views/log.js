@@ -1,6 +1,6 @@
 // Presentation: finished sessions log with filters.
 import { esc, fmt, dur, fmtTime, sum, dayKey } from '../../core/utils.js';
-import { MODE, PAY } from '../../core/labels.js';
+import { MODE, PAY, tierTag } from '../../core/labels.js';
 import { elapsed } from '../../domain/pricing.js';
 import { sessionNo } from '../../domain/period.js';
 import { ctx, ui } from '../context.js';
@@ -33,7 +33,7 @@ export function render() {
     '#' + sessionNo(s),
     `${esc(s.dn)}${s.customer ? ` <small class="mut">(${esc(s.customer)})</small>` : ''}`,
     s.dt.toUpperCase(),
-    MODE[s.mode],
+    MODE[s.mode] + (tierTag(s) ? ' • ⭐ VIP' : ''),
     fmtTime(s.start),
     fmtTime(s.end),
     dur(elapsed(s)),

@@ -1,6 +1,6 @@
 // Presentation: all dialogs that act on a single session.
 import { esc, fmt, dur, num } from '../../core/utils.js';
-import { MODE, PAY } from '../../core/labels.js';
+import { MODE, PAY, TIER } from '../../core/labels.js';
 import { rateFor, playCost, sessionTotal, elapsed, drinksTotal } from '../../domain/pricing.js';
 import { findSession, findDevice, sessionNo } from '../../domain/period.js';
 import { ctx, ui } from '../context.js';
@@ -23,6 +23,10 @@ export function openStart(deviceId, customer = '') {
     <div class="seg">${['single', 'multi']
       .map((m, i) => `<label><input type="radio" name="md" value="${m}" ${i ? '' : 'checked'} data-change="startMode" data-type="${d.type}"><span>${MODE[m]}</span></label>`)
       .join('')}</div>
+    <label>الفئة</label>
+    <div class="seg tier-seg">${['normal', 'vip']
+      .map((t, i) => `<label><input type="radio" name="tier" value="${t}" ${i ? '' : 'checked'} data-change="startMode" data-type="${d.type}"><span>${t === 'vip' ? '⭐ VIP' : TIER[t]}</span></label>`)
+      .join('')}</div>
     <label>المدة بالدقائق (فارغ = عداد مفتوح)</label>
     <input id="pl" type="number" inputmode="numeric" min="1" placeholder="مفتوح" class="w100" data-input="planInput">
     <div class="ch">${[30, 60, 90, 120].map((x) => `<button class="btn sm chip" data-act="planChip" data-v="${x}">${x} د</button>`).join('')}
@@ -36,8 +40,9 @@ export function openStart(deviceId, customer = '') {
 }
 
 const chosenMode = () => $('[name=md]:checked')?.value || 'single';
+const chosenTier = () => $('[name=tier]:checked')?.value || 'normal';
 function updatePrice(type) {
-  $('#pp').textContent = rateFor(S().settings, type, chosenMode());
+  $('#pp').textContent = rateFor(S().settings, type, chosenMode(), chosenTier());
 }
 function highlightChips() {
   const v = $('#pl').value;
@@ -83,9 +88,10 @@ export function openEdit(id) {
   openModal(`<h3>تعديل الجلسة #${sessionNo(s)}</h3>
     <label>اسم العميل</label><input id="ec" value="${esc(s.customer)}" class="w100">
     <label>نوع اللعب</label><select id="em" class="w100">${options([['single', 'Single'], ['multi', 'Multi']], s.mode)}</select>
+    <label>الفئة</label><select id="et" class="w100">${options([['normal', 'عادي'], ['vip', 'VIP']], s.tier || 'normal')}</select>
     <label>خصم (سالب) أو إضافة (موجب) بالجنيه</label><input id="ea" type="number" inputmode="decimal" step="0.5" value="${s.adj || 0}" class="w100">
     ${s.end ? `<label>حالة الدفع</label><select id="ep" class="w100">${options(Object.entries(PAY), s.pay)}</select>` : ''}
-    <p class="mut sm">تغيير النوع يعيد حساب السعر بأسعار الإعدادات الحالية.</p>
+    <p class="mut sm">تغيير النوع أو الفئة يعيد حساب السعر بأسعار الإعدادات الحالية.</p>
     <div class="row"><button class="btn r grow" data-act="saveSession" data-id="${id}">حفظ</button>
       ${s.end ? `<button class="btn g" data-act="askDeleteSession" data-id="${id}">🗑 حذف</button>` : ''}
       <button class="btn g" data-act="closeModal">إلغاء</button></div>`);
@@ -104,6 +110,7 @@ export const sessionActions = {
     const r = ctx.svc.sessions.start({
       deviceId: d.id,
       mode: chosenMode(),
+      tier: chosenTier(),
       plan: num($('#pl').value),
       customer: $('#cu').value,
     });
@@ -131,7 +138,7 @@ export const sessionActions = {
     const s = sess(d);
     const next = s.mode === 'single' ? 'multi' : 'single';
     openModal(`<h3>تحويل إلى ${MODE[next]}؟</h3>
-      <p>هيتحسب ${MODE[s.mode]} لحد دلوقتي (الحساب الحالي <b class="red">${fmt(playCost(s, S().settings))} ج</b>)، وبعدها يبدأ ${MODE[next]} بسعر ${rateFor(S().settings, s.dt, next)} ج/ساعة.</p>
+      <p>هيتحسب ${MODE[s.mode]} لحد دلوقتي (الحساب الحالي <b class="red">${fmt(playCost(s, S().settings))} ج</b>)، وبعدها يبدأ ${MODE[next]} بسعر ${rateFor(S().settings, s.dt, next, s.tier)} ج/ساعة.</p>
       <div class="row"><button class="btn r grow" data-act="doSwitch" data-id="${s.id}">تأكيد التحويل</button><button class="btn g" data-act="closeModal">إلغاء</button></div>`);
   },
   doSwitch(d) {
@@ -170,6 +177,7 @@ export const sessionActions = {
     ctx.svc.sessions.edit(+d.id, {
       customer: $('#ec').value,
       mode: $('#em').value,
+      tier: $('#et').value,
       adj: num($('#ea').value),
       pay: $('#ep')?.value,
     });

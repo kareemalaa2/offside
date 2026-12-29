@@ -1,6 +1,6 @@
 // Presentation: home screen (devices, live timers, quick sales, expenses).
 import { esc, fmt, dur, fmtTime, sum } from '../../core/utils.js';
-import { MODE, PAY, EXPENSE_CATS } from '../../core/labels.js';
+import { MODE, PAY, EXPENSE_CATS, tierTag } from '../../core/labels.js';
 import { elapsed, segments, sessionTotal, rateFor, remaining } from '../../domain/pricing.js';
 import { periodStart, expenseTs, runningSessions, findSession } from '../../domain/period.js';
 import { cogsOf, isLow, findProduct } from '../../domain/inventory.js';
@@ -66,7 +66,7 @@ function deviceCard(S, d, run, now) {
   const s = run.find((x) => x.dev === d.id);
   if (!s)
     return `<div class="dev free"><h3>${esc(d.name)}<span class="tag ok">متاح</span></h3>
-      <div class="price">${d.type.toUpperCase()} • ${rateFor(S.settings, d.type, 'single')} / ${rateFor(S.settings, d.type, 'multi')} ج/س</div>
+      <div class="price">${d.type.toUpperCase()} • عادي ${rateFor(S.settings, d.type, 'single')} / ${rateFor(S.settings, d.type, 'multi')} • <span class="vip-txt">VIP ${rateFor(S.settings, d.type, 'single', 'vip')} / ${rateFor(S.settings, d.type, 'multi', 'vip')}</span> ج/س</div>
       <button class="btn r big w100" data-act="openStart" data-id="${d.id}">▶ بدء جلسة</button></div>`;
 
   const paused = s.status === 'paused';
@@ -79,7 +79,7 @@ function deviceCard(S, d, run, now) {
   const drinksCount = sum(s.items || [], (i) => i.q);
   return `<div class="dev ${paused ? 'paused' : 'busy'}" data-sid="${s.id}">
     <h3>${esc(d.name)}<span class="tag ${paused ? 'warn' : 'red'}">${paused ? 'متوقف مؤقتاً' : 'مشغول'}</span></h3>
-    <div class="meta">${MODE[s.mode]} • ${s.rate} ج/س ${s.customer ? '• ' + esc(s.customer) : ''}<br>بدأت ${fmtTime(s.start)}</div>${segs}
+    <div class="meta">${tierTag(s) ? '<span class="vip-badge">⭐ VIP</span> ' : ''}${MODE[s.mode]} • ${s.rate} ج/س ${s.customer ? '• ' + esc(s.customer) : ''}<br>بدأت ${fmtTime(s.start)}</div>${segs}
     <div class="t" data-live="dur">${dur(elapsed(s, now))}</div>
     <div class="left" data-live="left">${leftHtml(s, now)}</div>
     <button class="cst" data-act="toggleCost" data-id="${s.id}" data-live="cost">${costHtml(S, s, now)}</button>
