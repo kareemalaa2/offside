@@ -31,18 +31,31 @@ export function openStart(deviceId, customer = '') {
     <input id="pl" type="number" inputmode="numeric" min="1" placeholder="مفتوح" class="w100" data-input="planInput">
     <div class="ch">${[30, 60, 90, 120].map((x) => `<button class="btn sm chip" data-act="planChip" data-v="${x}">${x} د</button>`).join('')}
       <button class="btn sm chip r" data-act="planChip" data-v="">مفتوح</button></div>
+    <label>بدأ اللعب من إمتى؟</label>
+    <div class="ch">${[0, 5, 10, 15, 30].map((x) => `<button class="btn sm ago-chip ${x ? '' : 'r'}" data-act="agoChip" data-v="${x}">${x ? `من ${x} د` : 'دلوقتي'}</button>`).join('')}</div>
+    <input id="ago" type="number" inputmode="numeric" min="0" max="240" placeholder="أو اكتب عدد الدقائق" class="w100" data-input="agoInput">
+    <p id="agoNote" class="mut sm"></p>
     <label>اسم العميل (اختياري)</label>
     <input id="cu" list="cl" class="w100" value="${esc(customer)}" autocomplete="off">
     <datalist id="cl">${S().custs.map((c) => `<option value="${esc(c.name)}">${esc(c.phone)}</option>`).join('')}</datalist>
     <p>السعر: <b id="pp" class="red"></b> ج/ساعة</p>
     <div class="row"><button class="btn r grow" data-act="startSession" data-id="${d.id}">▶ ابدأ الجلسة</button><button class="btn g" data-act="closeModal">إلغاء</button></div>`);
   updatePrice(d.type);
+  updateAgo();
 }
 
 const chosenMode = () => $('[name=md]:checked')?.value || 'single';
 const chosenTier = () => $('[name=tier]:checked')?.value || 'normal';
 function updatePrice(type) {
   $('#pp').textContent = rateFor(S().settings, type, chosenMode(), chosenTier());
+}
+const chosenAgo = () => Math.min(Math.max(num($('#ago')?.value), 0), 240);
+function updateAgo() {
+  const m = chosenAgo();
+  $$('.ago-chip').forEach((b) => b.classList.toggle('r', +b.dataset.v === m));
+  const t = new Date(Date.now() - m * 6e4);
+  const at = `${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`;
+  $('#agoNote').textContent = m ? `العداد هيبدأ من ${m} دقيقة (الساعة ${at}) ويتحسب من وقتها.` : 'العداد هيبدأ من دلوقتي.';
 }
 function highlightChips() {
   const v = $('#pl').value;
@@ -102,6 +115,11 @@ export const sessionActions = {
 
   startMode: (d) => updatePrice(d.type),
   planInput: highlightChips,
+  agoInput: updateAgo,
+  agoChip(d) {
+    $('#ago').value = +d.v ? d.v : '';
+    updateAgo();
+  },
   planChip(d) {
     $('#pl').value = d.v;
     highlightChips();
@@ -113,6 +131,7 @@ export const sessionActions = {
       tier: chosenTier(),
       plan: num($('#pl').value),
       customer: $('#cu').value,
+      ago: chosenAgo(),
     });
     if (!r.ok) toast(r.error);
     close();
