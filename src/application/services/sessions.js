@@ -3,6 +3,7 @@ import { ok, fail, uid } from '../../core/utils.js';
 import { elapsed, rateFor, sessionTotal, remaining } from '../../domain/pricing.js';
 import { findSession, findDevice, sessionNo } from '../../domain/period.js';
 import { findProduct, canTake, applyMove } from '../../domain/inventory.js';
+import { now as nowMs } from '../../core/clock.js';
 
 export const MAX_AGO_MIN = 240;
 
@@ -17,7 +18,7 @@ export const sessionService = (store) => ({
       const s = {
         id: uid(), no: S.seq++, dev: d.id, dn: d.name, dt: d.type, mode, tier: tier === 'vip' ? 'vip' : 'normal',
         rate: rateFor(S.settings, d.type, mode, tier), plan: plan > 0 ? plan : 0,
-        customer: (customer || '').trim(), start: Date.now() - late, paused: 0,
+        customer: (customer || '').trim(), start: nowMs() - late, paused: 0,
         status: 'running', pay: 'unpaid', amount: 0, adj: 0,
       };
       S.sessions.push(s);
@@ -30,7 +31,7 @@ export const sessionService = (store) => ({
       const s = findSession(S, id);
       if (!s || s.status !== 'running') return;
       s.status = 'paused';
-      s.pauseAt = Date.now();
+      s.pauseAt = nowMs();
     });
   },
 
@@ -38,7 +39,7 @@ export const sessionService = (store) => ({
     store.commit((S) => {
       const s = findSession(S, id);
       if (!s || s.status !== 'paused') return;
-      s.paused += Date.now() - s.pauseAt;
+      s.paused += nowMs() - s.pauseAt;
       s.status = 'running';
       s.pauseAt = 0;
     });
@@ -62,8 +63,8 @@ export const sessionService = (store) => ({
     store.commit((S) => {
       const s = findSession(S, id);
       if (!s || s.end) return;
-      if (s.status === 'paused') s.paused += Date.now() - s.pauseAt;
-      s.end = Date.now();
+      if (s.status === 'paused') s.paused += nowMs() - s.pauseAt;
+      s.end = nowMs();
       s.status = 'done';
       s.pay = 'cash';
       s.paidAt = s.end;
@@ -76,7 +77,7 @@ export const sessionService = (store) => ({
       const s = findSession(S, id);
       if (!s) return;
       s.pay = pay;
-      s.paidAt = pay === 'unpaid' ? null : Date.now();
+      s.paidAt = pay === 'unpaid' ? null : nowMs();
     });
   },
 
@@ -95,7 +96,7 @@ export const sessionService = (store) => ({
       if (s.end) {
         if (pay && pay !== s.pay) {
           s.pay = pay;
-          s.paidAt = pay === 'unpaid' ? null : Date.now();
+          s.paidAt = pay === 'unpaid' ? null : nowMs();
         }
         s.amount = sessionTotal(s, S.settings);
       }
@@ -139,7 +140,7 @@ export const sessionService = (store) => ({
    * Running timed sessions that are "almost over" or "time's up" right now.
    * Pure read: nothing is saved, so every device (and every app open) gets its own reminder.
    */
-  dueAlerts(now = Date.now()) {
+  dueAlerts(now = nowMs()) {
     const S = store.state;
     const before = (+S.settings.alert || 0) * 6e4;
     const out = [];

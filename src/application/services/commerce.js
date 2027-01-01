@@ -1,6 +1,7 @@
 // Application: direct drink sales, expenses, inventory purchases & stock counts.
 import { ok, fail, sum, uid, dayKey, num } from '../../core/utils.js';
 import { findProduct, canTake, applyMove, averageCost } from '../../domain/inventory.js';
+import { now as nowMs } from '../../core/clock.js';
 
 export const salesService = (store) => ({
   /** @param {Record<string,number>} cart productId -> qty */
@@ -15,7 +16,7 @@ export const salesService = (store) => ({
       }
       if (!items.length) return fail('السلة فاضية');
       for (const i of items) applyMove(S, findProduct(S, i.id), -i.q, 'sale', 'بيع مباشر');
-      S.sales.push({ id: uid(), ts: Date.now(), items, amt: sum(items, (i) => i.p * i.q), pay });
+      S.sales.push({ id: uid(), ts: nowMs(), items, amt: sum(items, (i) => i.p * i.q), pay });
       return ok();
     });
   },
@@ -38,7 +39,7 @@ export const expenseService = (store) => ({
     const a = num(amount, NaN);
     if (!(a > 0)) return fail('أدخل مبلغاً صحيحاً');
     store.commit((S) => {
-      S.expenses.push({ id: uid(), ts: Date.now(), date: date || dayKey(Date.now()), cat, amt: a, note: (note || '').trim() });
+      S.expenses.push({ id: uid(), ts: nowMs(), date: date || dayKey(nowMs()), cat, amt: a, note: (note || '').trim() });
     });
     return ok();
   },
@@ -59,7 +60,7 @@ export const inventoryService = (store) => ({
       d.cost = averageCost(d, q, t);
       d.track = true;
       applyMove(S, d, q, 'buy', 'شراء');
-      S.buys.push({ id: uid(), ts: Date.now(), pid: d.id, n: d.name, q, total: t, pay, note: (note || '').trim() });
+      S.buys.push({ id: uid(), ts: nowMs(), pid: d.id, n: d.name, q, total: t, pay, note: (note || '').trim() });
       return ok();
     });
   },

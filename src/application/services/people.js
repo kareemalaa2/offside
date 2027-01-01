@@ -1,6 +1,7 @@
 // Application: customers & bookings.
 import { ok, fail, uid, norm } from '../../core/utils.js';
 import { cleanPhone, bookingClash, findCustomerByName } from '../../domain/customers.js';
+import { now as nowMs } from '../../core/clock.js';
 
 export const customerService = (store) => ({
   add({ name, phone, note }) {
@@ -10,7 +11,7 @@ export const customerService = (store) => ({
     if (p.error) return fail(p.error);
     const S = store.state;
     if (S.custs.some((c) => norm(c.name) === norm(n) && (c.phone || '') === p.phone)) return fail('العميل ده مسجّل قبل كده');
-    store.commit((S) => S.custs.push({ id: uid(), name: n, phone: p.phone, note: (note || '').trim(), ts: Date.now() }));
+    store.commit((S) => S.custs.push({ id: uid(), name: n, phone: p.phone, note: (note || '').trim(), ts: nowMs() }));
     return ok();
   },
 
@@ -54,9 +55,9 @@ export const bookingService = (store) => {
       const v = validate(input);
       if (!v.ok) return v;
       store.commit((S) => {
-        S.books.push({ id: uid(), st: 'wait', ts: Date.now(), ...v.value });
+        S.books.push({ id: uid(), st: 'wait', ts: nowMs(), ...v.value });
         if (!findCustomerByName(S, v.value.name))
-          S.custs.push({ id: uid(), name: v.value.name, phone: v.value.phone, note: '', ts: Date.now() });
+          S.custs.push({ id: uid(), name: v.value.name, phone: v.value.phone, note: '', ts: nowMs() });
       });
       return ok();
     },

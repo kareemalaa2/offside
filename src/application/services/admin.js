@@ -1,6 +1,7 @@
 // Application: settings, devices, password, backup.
 import { ok, fail, hash, uid, num } from '../../core/utils.js';
 import { isValidBackup } from '../../data/migrations.js';
+import { now as nowMs } from '../../core/clock.js';
 
 export const settingsService = (store) => ({
   set(key, value) {
@@ -42,7 +43,7 @@ export const authService = (store) => ({
 
 export const backupService = (store) => ({
   exportJson: () => JSON.stringify(store.state),
-  fileName: () => `offside-backup-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`,
+  fileName: () => `offside-backup-${new Date(nowMs()).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`,
   importJson(text) {
     try {
       const d = JSON.parse(text);
