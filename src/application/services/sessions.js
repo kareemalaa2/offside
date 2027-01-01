@@ -9,6 +9,16 @@ export const MAX_AGO_MIN = 240;
 /** A running session can be cancelled without the admin password during its first minutes. */
 export const FREE_DISCARD_MIN = 5;
 
+function closeSession(S, s, at) {
+  if (!s || s.end) return;
+  if (s.status === 'paused') s.paused += at - s.pauseAt;
+  s.end = at;
+  s.status = 'done';
+  s.pay = 'cash';
+  s.paidAt = at;
+  s.amount = sessionTotal(s, S.settings);
+}
+
 function dropSession(S, s, note) {
   if (!s) return;
   for (const i of s.items || []) {
@@ -71,16 +81,28 @@ export const sessionService = (store) => ({
   },
 
   end(id) {
-    store.commit((S) => {
-      const s = findSession(S, id);
-      if (!s || s.end) return;
-      if (s.status === 'paused') s.paused += nowMs() - s.pauseAt;
-      s.end = nowMs();
-      s.status = 'done';
-      s.pay = 'cash';
-      s.paidAt = s.end;
-      s.amount = sessionTotal(s, S.settings);
+    store.commit((S) => closeSession(S, findSession(S, id), nowMs()));
+  },
+
+  /**
+   * Close every running timed session whose time is up, at the exact planned minute
+   * (so it's billed for exactly its time, even if no device was open at that moment).
+   * Returns the sessions it closed. Off when Settings → autoEnd is false.
+   */
+  autoEndDue(now = nowMs()) {
+    const S = store.state;
+    if (S.settings.autoEnd === false || store.readOnly) return [];
+    const due = S.sessions.filter((s) => !s.end && s.plan && s.status === 'running' && remaining(s, now) <= 0);
+    if (!due.length) return [];
+    store.commit((T) => {
+      for (const d of due) {
+        const s = findSession(T, d.id);
+        if (!s || s.end) continue;
+        closeSession(T, s, now + remaining(s, now)); // remaining <= 0 → the planned end moment
+        s.auto = true;
+      }
     });
+    return due;
   },
 
   setPayment(id, pay) {
