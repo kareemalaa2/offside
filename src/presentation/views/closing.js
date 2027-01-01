@@ -1,6 +1,7 @@
 // Presentation: cash drawer, shift and period closing.
 import { esc, fmt, fmtTime, num } from '../../core/utils.js';
-import { periodStats, lastActual } from '../../domain/cash.js';
+import { periodStats, lastActual, periodTransactions } from '../../domain/cash.js';
+import { PAY } from '../../core/labels.js';
 import { ctx, ui } from '../context.js';
 import { $, toast, openModal, hideModal } from '../ui.js';
 import { stat, table, options } from '../components.js';
@@ -45,6 +46,8 @@ export function render() {
       ${stat('صافي الربح', fmt(q.rev - q.cogs - q.ex) + ' ج', 'مشتريات المخزون مش مصروف')}${stat('غير محصّل', fmt(q.unpaid) + ' ج')}${stat('الخصومات', fmt(q.disc) + ' ج')}
     </div>
 
+    ${txBox(S, q)}
+
     <div class="box mt"><b>إنهاء الشيفت والتقفيل</b>
       <label>النقدية الفعلية في الدرج</label>
       <input id="ca" type="number" inputmode="decimal" min="0" step="0.5" data-input="cashDiff" data-expected="${q.expected}"> <b id="df" class="ms"></b>
@@ -56,6 +59,25 @@ export function render() {
 
     <h2>سجل التقفيلات</h2>
     <div class="box">${table(['#', 'الفترة', 'افتتاحي', 'نقدي', 'مصروفات', 'مشتريات', 'المتوقع', 'الفعلي', 'الفرق', 'إيرادات', 'صافي', 'ملاحظة'], closeRows, 'لا توجد تقفيلات')}</div>`;
+}
+
+/** Every transaction of the shift, each with an editable money type. */
+function txBox(S) {
+  const tx = periodTransactions(S);
+  const ro = ui.role === 'viewer';
+  const totals = Object.keys(PAY).map((k) => `${PAY[k]} <b>${fmt(tx.filter((t) => t.pay === k).reduce((a, t) => a + t.amt, 0))} ج</b>`).join(' • ');
+  const rows = tx.map((t) => `<div class="tx-row${t.pay === 'unpaid' ? ' tx-unpaid' : ''}">
+      <span class="tx-what">${t.kind === 'session' ? `🎮 #${t.no ?? ''} ${esc(t.title)}` : `🥤 ${esc(t.title)}`}<small class="mut"> • ${fmtTime(t.ts)}</small></span>
+      <b class="tx-amt">${fmt(t.amt)} ج</b>
+      <select class="tx-pay" data-change="setTxPay" data-kind="${t.kind}" data-id="${t.id}" ${ro ? 'disabled' : ''}>${options(Object.entries(PAY), t.pay)}</select>
+      ${ro ? '' : t.kind === 'session'
+        ? `<button class="btn sm" data-act="editSession" data-id="${t.id}" title="تعديل المبلغ">✎</button>`
+        : `<button class="btn sm g" data-act="askDeleteSale" data-id="${t.id}" title="حذف البيع">🗑</button>`}
+    </div>`).join('');
+  return `<div class="box mt"><b>💵 معاملات الشيفت</b> <span class="mut sm">(${tx.length})</span>
+    <p class="mut sm">غيّر نوع الدفع لأي معاملة (نقدي / InstaPay / لم يُدفع) والخزنة بتتحسب تاني على طول. ✎ لتعديل مبلغ الجلسة (خصم أو إضافة).</p>
+    <p class="sm">${totals}</p>
+    ${rows || '<p class="mut">مفيش معاملات في الفترة دي</p>'}</div>`;
 }
 
 const close = () => {
@@ -101,6 +123,21 @@ export const actions = {
   doClose() {
     ctx.svc.cash.close({ actual: ui.closeDraft.a, note: ui.closeDraft.n });
     toast('تم التقفيل – العدادات اتصفّرت');
+    close();
+  },
+  setTxPay(d, el) {
+    const pay = el.value;
+    if (d.kind === 'session') ctx.svc.sessions.setPayment(+d.id, pay);
+    else ctx.svc.sales.setPayment(isNaN(+d.id) ? d.id : +d.id, pay);
+    toast('اتغير نوع الدفع: ' + PAY[pay]);
+    ctx.render();
+  },
+  askDeleteSale(d) {
+    openModal(`<h3>حذف البيع؟</h3><p>البيع هيتشال من الحسابات والمشروبات هترجع للمخزون.</p>
+      <div class="row"><button class="btn r grow" data-act="doDeleteSale" data-id="${d.id}">حذف</button><button class="btn g" data-act="closeModal">إلغاء</button></div>`);
+  },
+  doDeleteSale(d) {
+    ctx.svc.sales.remove(isNaN(+d.id) ? d.id : +d.id);
     close();
   },
   askUndoClose() {
