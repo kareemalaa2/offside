@@ -6,6 +6,17 @@ import { findProduct, canTake, applyMove } from '../../domain/inventory.js';
 import { now as nowMs } from '../../core/clock.js';
 
 export const MAX_AGO_MIN = 240;
+/** A running session can be cancelled without the admin password during its first minutes. */
+export const FREE_DISCARD_MIN = 5;
+
+function dropSession(S, s, note) {
+  if (!s) return;
+  for (const i of s.items || []) {
+    const d = findProduct(S, i.id);
+    if (d) applyMove(S, d, i.q, 'ret', note + sessionNo(s));
+  }
+  S.sessions = S.sessions.filter((x) => x.id !== s.id);
+}
 
 export const sessionService = (store) => ({
   /** `ago` = minutes the customer has already been playing (forgot to start the timer). */
@@ -105,14 +116,16 @@ export const sessionService = (store) => ({
 
   /** Delete a finished session and return its drinks to stock. */
   remove(id) {
-    store.commit((S) => {
+    store.commit((S) => dropSession(S, findSession(S, id), 'حذف جلسة #'));
+  },
+
+  /** Cancel a running session (opened by mistake): nothing is recorded, drinks go back to stock. */
+  discard(id) {
+    return store.commit((S) => {
       const s = findSession(S, id);
-      if (!s) return;
-      for (const i of s.items || []) {
-        const d = findProduct(S, i.id);
-        if (d) applyMove(S, d, i.q, 'ret', 'حذف جلسة #' + sessionNo(s));
-      }
-      S.sessions = S.sessions.filter((x) => x.id !== id);
+      if (!s || s.end) return fail('الجلسة مش شغالة');
+      dropSession(S, s, 'إلغاء جلسة #');
+      return ok();
     });
   },
 
