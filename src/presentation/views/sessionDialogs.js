@@ -4,6 +4,8 @@ import { MODE, PAY, TIER } from '../../core/labels.js';
 import { rateFor, playCost, sessionTotal, elapsed, drinksTotal } from '../../domain/pricing.js';
 import { findSession, findDevice, sessionNo } from '../../domain/period.js';
 import { ctx, ui } from '../context.js';
+import { requireAuth } from '../auth.js';
+import { FREE_DISCARD_MIN } from '../../application/services/sessions.js';
 import { openModal, setModalBody, hideModal, toast, $, $$, shareText } from '../ui.js';
 import { invoiceHtml, invoiceText, options } from '../components.js';
 import { now as nowMs } from '../../core/clock.js';
@@ -106,7 +108,7 @@ export function openEdit(id) {
     ${s.end ? `<label>حالة الدفع</label><select id="ep" class="w100">${options(Object.entries(PAY), s.pay)}</select>` : ''}
     <p class="mut sm">تغيير النوع أو الفئة يعيد حساب السعر بأسعار الإعدادات الحالية.</p>
     <div class="row"><button class="btn r grow" data-act="saveSession" data-id="${id}">حفظ</button>
-      ${s.end ? `<button class="btn g" data-act="askDeleteSession" data-id="${id}">🗑 حذف</button>` : ''}
+      ${s.end ? `<button class="btn g" data-act="askDeleteSession" data-id="${id}">🗑 حذف</button>` : `<button class="btn danger" data-act="askDiscard" data-id="${id}">✕ إلغاء الجلسة</button>`}
       <button class="btn g" data-act="closeModal">إلغاء</button></div>`);
 }
 
@@ -169,7 +171,29 @@ export const sessionActions = {
     const s = sess(d);
     openModal(`<h3>إنهاء الجلسة؟</h3>
       <p>${esc(s.dn)} • المدة ${dur(elapsed(s))} • التكلفة <b class="red">${fmt(sessionTotal(s, S().settings))} ج</b></p>
-      <div class="row"><button class="btn r grow" data-act="doEnd" data-id="${s.id}">تأكيد الإنهاء</button><button class="btn g" data-act="closeModal">رجوع</button></div>`);
+      <div class="row"><button class="btn r grow" data-act="doEnd" data-id="${s.id}">تأكيد الإنهاء</button><button class="btn g" data-act="closeModal">رجوع</button></div>
+      <div class="row"><button class="btn danger grow" data-act="askDiscard" data-id="${s.id}">✕ إلغاء الجلسة بدون تسجيل</button></div>`);
+  },
+  askDiscard(d) {
+    const s = sess(d);
+    if (!s || s.end) return close();
+    const needPw = elapsed(s) > FREE_DISCARD_MIN * 6e4;
+    openModal(`<h3>✕ إلغاء الجلسة؟</h3>
+      <p>${esc(s.dn)} • المدة ${dur(elapsed(s))}</p>
+      <p>الجلسة هتتقفل ومش هتتسجل خالص: مش هتظهر في السجل ولا الحسابات ولا الإيرادات.${(s.items || []).length ? ' المشروبات اللي عليها هترجع للمخزون.' : ''}</p>
+      ${needPw ? `<p class="mut sm">🔒 الجلسة عدّت ${FREE_DISCARD_MIN} دقايق، فالإلغاء محتاج باسورد الإدارة.</p>` : ''}
+      <div class="row"><button class="btn danger grow" data-act="doDiscard" data-id="${s.id}">تأكيد الإلغاء</button><button class="btn g" data-act="closeModal">رجوع</button></div>`);
+  },
+  doDiscard(d) {
+    const s = sess(d);
+    if (!s || s.end) return close();
+    const run = () => {
+      const r = ctx.svc.sessions.discard(s.id);
+      close();
+      toast(r.ok ? 'تم إلغاء الجلسة بدون تسجيل' : r.error);
+    };
+    if (elapsed(s) > FREE_DISCARD_MIN * 6e4) requireAuth(run);
+    else run();
   },
   doEnd(d) {
     ctx.svc.sessions.end(+d.id);
