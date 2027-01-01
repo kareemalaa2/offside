@@ -3,6 +3,7 @@ import { esc, fmt, dur, fmtTime } from '../core/utils.js';
 import { MODE, PAY, tierTag } from '../core/labels.js';
 import { segments, elapsed, sessionTotal, ceilingDiff } from '../domain/pricing.js';
 import { sessionNo } from '../domain/period.js';
+import { now as nowMs } from '../core/clock.js';
 
 export const stat = (label, value, sub = '', extraCls = '') =>
   `<div class="st ${extraCls}"><span>${label}</span><b>${value}</b><span>${sub}</span></div>`;
@@ -42,7 +43,7 @@ export const options = (pairs, selected) =>
   pairs.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(selected) ? 'selected' : ''}>${esc(l)}</option>`).join('');
 
 /* ---------- invoice ---------- */
-export function invoiceHtml(S, s, now = Date.now()) {
+export function invoiceHtml(S, s, now = nowMs()) {
   const st = S.settings;
   const total = s.end ? s.amount : sessionTotal(s, st, now);
   const diff = ceilingDiff(s, st, now);
@@ -63,7 +64,7 @@ export function invoiceHtml(S, s, now = Date.now()) {
 }
 
 /** Plain-text invoice for WhatsApp / share sheet. */
-export function invoiceText(S, s, now = Date.now()) {
+export function invoiceText(S, s, now = nowMs()) {
   const st = S.settings;
   const lines = [
     `${st.shop} 🎮`,

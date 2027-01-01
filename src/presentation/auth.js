@@ -1,10 +1,11 @@
 // Presentation: password gate for admin screens.
 import { ctx, ui, isUnlocked } from './context.js';
 import { openModal, hideModal, toast, $ } from './ui.js';
+import { now as nowMs } from '../core/clock.js';
 
 export function requireAuth(cb) {
   if (isUnlocked()) {
-    ui.unlockedAt = Date.now();
+    ui.unlockedAt = nowMs();
     return cb();
   }
   ui.pendingAuth = cb;
@@ -19,7 +20,7 @@ export function requireAuth(cb) {
 export const authActions = {
   checkPassword() {
     if (ctx.svc.auth.verify($('#pw').value)) {
-      ui.unlockedAt = Date.now();
+      ui.unlockedAt = nowMs();
       const cb = ui.pendingAuth;
       ui.pendingAuth = null;
       hideModal();

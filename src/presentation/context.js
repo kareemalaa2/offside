@@ -1,5 +1,6 @@
 // Presentation: shared context (store, services, transient UI state).
 // Filled once in main.js; views read from it at call time.
+import { now as nowMs } from '../core/clock.js';
 
 export const ui = {
   view: 'home',
@@ -35,4 +36,4 @@ export const ctx = {
 };
 
 export const UNLOCK_MS = 5 * 60 * 1000;
-export const isUnlocked = () => Date.now() - ui.unlockedAt < UNLOCK_MS;
+export const isUnlocked = () => nowMs() - ui.unlockedAt < UNLOCK_MS;

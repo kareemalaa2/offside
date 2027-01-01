@@ -13,6 +13,7 @@ import { ctx } from './context.js';
 import { $, beep } from './ui.js';
 import { isViewer } from './permissions.js';
 import { VAPID_KEY } from '../data/firebaseConfig.js';
+import { now as nowMs } from '../core/clock.js';
 
 /** sessionId -> highest level the user has dismissed on this device ('soon' | 'over') */
 const dismissed = new Map();
@@ -22,7 +23,7 @@ const RANK = { soon: 1, over: 2 };
 
 let current = [];
 
-export function checkAlerts(now = Date.now()) {
+export function checkAlerts(now = nowMs()) {
   // viewers don't manage devices: they only get "session ended" pushes (sent by the notifier)
   const due = isViewer() ? [] : ctx.svc.sessions.dueAlerts(now);
   const ids = new Set(due.map((a) => a.s.id));

@@ -15,6 +15,8 @@ import * as closing from './views/closing.js';
 import * as bookings from './views/bookings.js';
 import * as customers from './views/customers.js';
 import { cleanupActions } from './views/dataCleanup.js';
+import { now as nowMs } from '../core/clock.js';
+import { clockHMS } from '../core/utils.js';
 
 const VIEWS = { home, log, acc: accounts, set: settings, inv: inventory, rep: reports, clos: closing, book: bookings, cust: customers };
 
@@ -141,8 +143,8 @@ function bindEvents() {
 
 /* ---------- 1s ticker: cheap partial updates only ---------- */
 function tick() {
-  const now = Date.now();
-  $('#clk').textContent = new Date(now).toLocaleTimeString('en-GB');
+  const now = nowMs();
+  $('#clk').textContent = clockHMS(now);
 
   checkAlerts(now);
 
