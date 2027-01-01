@@ -14,7 +14,7 @@ export function cashStat(S) {
   const p = periodStart(S);
   const paidAt = (s) => (s.pay === 'unpaid' ? 0 : s.paidAt || s.end || 0);
   const paidSessions = S.sessions.filter((s) => s.end && paidAt(s) > p);
-  const sales = S.sales.filter((x) => x.ts > p);
+  const sales = S.sales.filter((x) => x.pay !== 'unpaid' && (x.paidAt || x.ts) > p);
   const received = (m) =>
     sum(paidSessions.filter((s) => s.pay === m), (s) => s.amount) + sum(sales.filter((x) => x.pay === m), (x) => x.amt);
   const moves = S.cashm.filter((x) => x.ts > p);
@@ -41,8 +41,23 @@ export function periodStats(S) {
     drinks: sessDrinks + direct,
     play: play - sessDrinks,
     disc: sum(D, (s) => (s.adj < 0 ? -s.adj : 0)),
-    unpaid: sum(D.filter((s) => s.pay === 'unpaid'), (s) => s.amount),
+    unpaid: sum(D.filter((s) => s.pay === 'unpaid'), (s) => s.amount) + sum(SA.filter((x) => x.pay === 'unpaid'), (x) => x.amt),
     cogs: cogsOf(D, SA),
     run: S.sessions.filter((s) => !s.end).length,
   };
+}
+
+/**
+ * Every money transaction of the current period (finished sessions and direct drink
+ * sales that ended, were sold, or were paid since the period started), newest first.
+ */
+export function periodTransactions(S) {
+  const p = periodStart(S);
+  const sess = S.sessions
+    .filter((s) => s.end && (s.end > p || (s.pay !== 'unpaid' && (s.paidAt || 0) > p)))
+    .map((s) => ({ kind: 'session', id: s.id, ts: s.end, no: s.no, title: s.dn + (s.customer ? ' • ' + s.customer : ''), amt: s.amount, pay: s.pay }));
+  const sales = S.sales
+    .filter((x) => x.ts > p || (x.pay !== 'unpaid' && (x.paidAt || 0) > p))
+    .map((x) => ({ kind: 'sale', id: x.id, ts: x.ts, title: x.items.map((i) => `${i.n}${i.q > 1 ? ' ×' + i.q : ''}`).join('، '), amt: x.amt, pay: x.pay }));
+  return [...sess, ...sales].sort((a, b) => b.ts - a.ts);
 }
