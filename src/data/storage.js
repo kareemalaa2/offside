@@ -2,6 +2,7 @@
 // - Main copy in localStorage under the same key as the desktop app.
 // - A rolling safety snapshot every 30 min, used if the main copy is ever corrupted.
 import { STORAGE_KEY } from './defaults.js';
+import { now as nowMs } from '../core/clock.js';
 
 const SNAPSHOT_EVERY = 30 * 60 * 1000;
 
@@ -29,7 +30,7 @@ export class LocalStorageRepository {
     try {
       const json = JSON.stringify(state);
       localStorage.setItem(this.key, json);
-      const now = Date.now();
+      const now = nowMs();
       if (now - this.lastSnap > SNAPSHOT_EVERY) {
         localStorage.setItem(this.snapKey, json);
         this.lastSnap = now;

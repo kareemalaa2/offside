@@ -13,6 +13,7 @@ import {
   doc, collection, onSnapshot, writeBatch, getDoc, setDoc,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js';
+import { now as nowMs } from '../core/clock.js';
 
 export const LISTS = ['sessions', 'expenses', 'sales', 'buys', 'stm', 'cashm', 'closes', 'custs', 'books'];
 const META_KEYS = ['seq', 'settings', 'devices', 'drinks', 'pw', 'cur'];
@@ -87,7 +88,7 @@ export class CloudRepository {
       if (!token) return false;
       await setDoc(doc(this.db, 'pushTokens', token), {
         email: this.email.toLowerCase(),
-        ts: Date.now(),
+        ts: nowMs(),
         ua: navigator.userAgent.slice(0, 120),
       });
       return true;
