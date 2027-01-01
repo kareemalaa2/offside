@@ -1,5 +1,6 @@
 // Domain: stock rules.
 import { sum } from '../core/utils.js';
+import { now as nowMs } from '../core/clock.js';
 
 const MAX_MOVES = 1500;
 
@@ -11,7 +12,7 @@ export const canTake = (d, q) => !d.track || d.qty >= q;
 export function applyMove(S, d, q, type, note = '') {
   if (!d.track) return;
   d.qty = Math.round(((d.qty || 0) + q) * 1000) / 1000;
-  S.stm.push({ id: Date.now() + Math.random(), ts: Date.now(), pid: d.id, n: d.name, type, q, note });
+  S.stm.push({ id: nowMs() + Math.random(), ts: nowMs(), pid: d.id, n: d.name, type, q, note });
   if (S.stm.length > MAX_MOVES) S.stm.splice(0, S.stm.length - MAX_MOVES);
 }
 

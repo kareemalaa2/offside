@@ -1,5 +1,6 @@
 // Domain: customers & bookings rules.
 import { norm, sum, digits, PHONE_RE } from '../core/utils.js';
+import { now as nowMs } from '../core/clock.js';
 
 export function customerStats(S, c) {
   const D = S.sessions.filter((s) => s.end && norm(s.customer) === norm(c.name));
@@ -25,5 +26,5 @@ export const bookingClash = (S, room, at, exceptId) =>
   S.books.some((b) => b.id !== exceptId && b.st === 'wait' && norm(b.room) === norm(room) && Math.abs(b.at - at) < 36e5);
 
 /** Waiting bookings from 2h ago to 1h ahead. */
-export const upcomingBookings = (S, now = Date.now()) =>
+export const upcomingBookings = (S, now = nowMs()) =>
   S.books.filter((b) => b.st === 'wait' && b.at <= now + 36e5 && b.at >= now - 72e5);

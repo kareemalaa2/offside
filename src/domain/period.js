@@ -1,5 +1,6 @@
 // Domain: accounting period (since last closing, or since midnight).
 import { dayKey, startOfToday } from '../core/utils.js';
+import { now as nowMs } from '../core/clock.js';
 
 export const periodStart = (S) => {
   const c = S.closes || [];
@@ -18,7 +19,7 @@ export const findDevice = (S, id) => S.devices.find((d) => d.id === id);
 export const sessionNo = (s) => s.no ?? s.id;
 
 /** Predicate for the reports range selector. */
-export function inRange(S, range, ts, now = Date.now()) {
+export function inRange(S, range, ts, now = nowMs()) {
   const k = dayKey(ts);
   switch (range) {
     case 'p': return ts > periodStart(S);
