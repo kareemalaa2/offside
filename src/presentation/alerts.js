@@ -6,7 +6,7 @@
 // - "soon" (inside the alert window from Settings) and "over" (time's up) are separate:
 //   dismissing "soon" still lets "over" pop up later.
 // - When the app is in the background, a phone notification is sent (if allowed).
-import { esc, dur } from '../core/utils.js';
+import { esc, dur, fmt, clockHM } from '../core/utils.js';
 import { MODE, tierTag } from '../core/labels.js';
 import { sessionNo } from '../domain/period.js';
 import { ctx } from './context.js';
@@ -19,13 +19,19 @@ import { now as nowMs } from '../core/clock.js';
 const dismissed = new Map();
 /** sessionId -> level already announced (sound / phone notification) */
 const announced = new Map();
-const RANK = { soon: 1, over: 2 };
+const RANK = { soon: 1, over: 2, ended: 3 };
+/** An auto-closed session keeps its card this long (or until dismissed). */
+const ENDED_SHOW_MS = 15 * 60e3;
 
 let current = [];
 
 export function checkAlerts(now = nowMs()) {
   // viewers don't manage devices: they only get "session ended" pushes (sent by the notifier)
-  const due = isViewer() ? [] : ctx.svc.sessions.dueAlerts(now);
+  if (!isViewer()) ctx.svc.sessions.autoEndDue(now); // time's up → close it right away
+  const ended = isViewer()
+    ? []
+    : ctx.S.sessions.filter((s) => s.auto && s.end && now - s.end < ENDED_SHOW_MS).map((s) => ({ s, kind: 'ended', left: 0 }));
+  const due = isViewer() ? [] : [...ended, ...ctx.svc.sessions.dueAlerts(now)];
   const ids = new Set(due.map((a) => a.s.id));
 
   // forget sessions that ended / were paused / extended
@@ -39,17 +45,31 @@ export function checkAlerts(now = nowMs()) {
   if (fresh.length) {
     beep();
     setTimeout(beep, 700);
-    if (fresh.some((a) => a.kind === 'over')) setTimeout(beep, 1400);
+    if (fresh.some((a) => a.kind !== 'soon')) setTimeout(beep, 1400);
     if (document.hidden) notifyPhone(fresh);
   }
   render();
 }
 
 function title(a) {
+  if (a.kind === 'ended') return `⏰ وقت ${a.s.dn} خلص – الجلسة اتقفلت`;
   return a.kind === 'over' ? `⏰ انتهى وقت ${a.s.dn}` : `⚠ ${a.s.dn} قرب يخلص`;
 }
 
+function endedCardHtml(a) {
+  const s = a.s;
+  return `<div class="alert-card over">
+    <div class="alert-title">${esc(title(a))}</div>
+    <div class="alert-time">${fmt(s.amount)} ج</div>
+    <div class="alert-sub">الحساب المطلوب • اتقفلت تلقائي الساعة ${clockHM(s.end)} • جلسة #${sessionNo(s)} • ${MODE[s.mode]}${tierTag(s) ? ' • VIP' : ''}${s.customer ? ' • ' + esc(s.customer) : ''}</div>
+    <div class="row">
+      <button class="btn big grow" data-act="dismissAlert" data-id="${s.id}" data-k="ended">✔ تمام</button>
+      <button class="btn r big" data-act="alertSummary" data-id="${s.id}">🧾 الحساب</button>
+    </div></div>`;
+}
+
 function cardHtml(a) {
+  if (a.kind === 'ended') return endedCardHtml(a);
   const s = a.s;
   const over = a.kind === 'over';
   return `<div class="alert-card ${over ? 'over' : 'soon'}">

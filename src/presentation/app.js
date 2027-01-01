@@ -80,6 +80,10 @@ const ACTIONS = {
   ...customers.actions,
   ...alertActions,
   ...cleanupActions,
+  alertSummary(d) {
+    alertActions.dismissAlert({ id: d.id, k: 'ended' });
+    sessionActions.showSummary(d);
+  },
   alertEnd(d) {
     alertActions.dismissAlert({ id: d.id, k: 'over' });
     sessionActions.askEnd(d);
