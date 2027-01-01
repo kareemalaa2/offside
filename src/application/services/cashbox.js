@@ -10,6 +10,16 @@ export const cashService = (store) => ({
     });
   },
 
+  /** Correct the opening balance of the current shift (starts a shift if none is running). */
+  setOpen(amount) {
+    const a = num(amount, NaN);
+    if (!(a >= 0)) return fail('أدخل مبلغاً صحيحاً');
+    store.commit((S) => {
+      S.cur = { ...(S.cur || { at: nowMs(), who: '' }), open: a };
+    });
+    return ok();
+  },
+
   addMove({ type, amount, note }) {
     const a = num(amount, NaN);
     if (!(a > 0)) return fail('أدخل مبلغاً صحيحاً');
