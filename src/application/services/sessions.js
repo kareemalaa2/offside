@@ -4,8 +4,12 @@ import { elapsed, rateFor, sessionTotal, remaining } from '../../domain/pricing.
 import { findSession, findDevice, sessionNo } from '../../domain/period.js';
 import { findProduct, canTake, applyMove } from '../../domain/inventory.js';
 
+export const MAX_AGO_MIN = 240;
+
 export const sessionService = (store) => ({
-  start({ deviceId, mode, tier, plan, customer }) {
+  /** `ago` = minutes the customer has already been playing (forgot to start the timer). */
+  start({ deviceId, mode, tier, plan, customer, ago = 0 }) {
+    const late = Math.min(Math.max(+ago || 0, 0), MAX_AGO_MIN) * 6e4;
     return store.commit((S) => {
       const d = findDevice(S, deviceId);
       if (!d) return fail('الجهاز غير موجود');
@@ -13,7 +17,7 @@ export const sessionService = (store) => ({
       const s = {
         id: uid(), no: S.seq++, dev: d.id, dn: d.name, dt: d.type, mode, tier: tier === 'vip' ? 'vip' : 'normal',
         rate: rateFor(S.settings, d.type, mode, tier), plan: plan > 0 ? plan : 0,
-        customer: (customer || '').trim(), start: Date.now(), paused: 0,
+        customer: (customer || '').trim(), start: Date.now() - late, paused: 0,
         status: 'running', pay: 'unpaid', amount: 0, adj: 0,
       };
       S.sessions.push(s);
