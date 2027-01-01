@@ -280,3 +280,8 @@ tr.empty td { color: var(--mut); text-align: center; }
 .vip-badge { display: inline-block; background: #3b2f0b; color: #fbbf24; border: 1px solid #a16207; border-radius: 20px; padding: 0 8px; font-size: 11px; font-weight: 700; }
 .tier-seg input[value=vip]:checked + span { background: #a16207; border-color: #ca8a04; }
 .price-head { margin: 10px 0 0; }
+
+/* device clock / time zone is wrong */
+.clock-warn { position: sticky; top: 0; z-index: 60; display: flex; gap: 10px; align-items: center; justify-content: space-between;
+  background: #3b2f0b; color: #fde68a; border-bottom: 1px solid #a16207; padding: 8px 12px; font-size: 13px; line-height: 1.6; }
+.clock-warn .btn { flex: none; }
