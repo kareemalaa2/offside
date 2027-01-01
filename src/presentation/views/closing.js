@@ -25,7 +25,7 @@ export function render() {
       <br><span class="mut xs">الفترة الحالية منذ ${fmtTime(q.p)}</span></div>
 
     <h2>الخزنة (الدرج)</h2><div class="grid">
-      ${stat('رصيد افتتاحي', fmt(q.open) + ' ج')}
+      ${stat('رصيد افتتاحي', fmt(q.open) + ' ج', ui.role === 'viewer' ? '' : '<button class="btn sm" data-act="askEditOpen">✎ تعديل</button>')}
       ${stat('＋ نقدي مقبوض', fmt(q.cash) + ' ج', 'جلسات + مشروبات + ديون اتحصّلت')}
       ${stat('＋ إيداع', fmt(q.mi) + ' ج')}
       ${stat('－ مصروفات', fmt(q.ex) + ' ج')}
@@ -94,6 +94,20 @@ export const actions = {
   },
   startShift() {
     ctx.svc.cash.startShift({ who: $('#sw').value, open: $('#so').value });
+    close();
+  },
+  askEditOpen() {
+    const q = periodStats(ctx.S);
+    openModal(`<h3>✎ تعديل الرصيد الافتتاحي</h3>
+      <p class="mut sm">المبلغ اللي كان في الدرج أول الشيفت. لو الشيفت اللي قبلك ما سابش الفلوس دي فعلاً، صلّحه هنا والرصيد المتوقع هيتحسب تاني.</p>
+      <label>الرصيد الافتتاحي (ج)</label>
+      <input id="eo" type="number" inputmode="decimal" min="0" step="0.5" class="w100" value="${q.open}" data-enter="saveOpen">
+      <div class="row"><button class="btn r grow" data-act="saveOpen">حفظ</button><button class="btn g" data-act="closeModal">إلغاء</button></div>`, { focus: 'eo' });
+  },
+  saveOpen() {
+    const r = ctx.svc.cash.setOpen($('#eo').value);
+    if (!r.ok) return toast(r.error);
+    toast('اتعدل الرصيد الافتتاحي');
     close();
   },
   addCashMove() {
