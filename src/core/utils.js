@@ -1,4 +1,5 @@
 // Core: pure, framework-free helpers shared by every layer.
+import { now as nowMs, SHOP_TZ, zoneDiffMinutes } from './clock.js';
 
 export const round2 = (n) => Math.round(n * 100) / 100;
 export const sum = (arr, pick) => arr.reduce((acc, x) => acc + (+pick(x) || 0), 0);
@@ -15,20 +16,28 @@ export const dur = (ms) => {
   return [(s / 3600) | 0, ((s % 3600) / 60) | 0, s % 60].map(pad).join(':');
 };
 
-/** timestamp -> "YYYY-MM-DD" (local) */
-export const dayKey = (t) => {
-  const d = new Date(t);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
+/** timestamp -> "YYYY-MM-DD" in the shop's time zone (same day on every device). */
+const DAY_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: SHOP_TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+export const dayKey = (t) => DAY_FMT.format(new Date(t));
 
-export const fmtTime = (t) =>
-  t ? new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+const TIME_FMT = new Intl.DateTimeFormat('en-GB', { timeZone: SHOP_TZ, dateStyle: 'short', timeStyle: 'short' });
+export const fmtTime = (t) => (t ? TIME_FMT.format(new Date(t)) : '—');
+
+/** timestamp -> "HH:MM" / "HH:MM:SS" in the shop's time zone. */
+const HM_FMT = new Intl.DateTimeFormat('en-GB', { timeZone: SHOP_TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const HMS_FMT = new Intl.DateTimeFormat('en-GB', { timeZone: SHOP_TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+export const clockHM = (t) => HM_FMT.format(new Date(t));
+export const clockHMS = (t) => HMS_FMT.format(new Date(t));
 
 /** timestamp -> value for <input type="datetime-local"> */
 export const toLocalInput = (ts) =>
-  new Date(ts - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  new Date(ts - new Date(nowMs()).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
 
-export const startOfToday = () => new Date().setHours(0, 0, 0, 0);
+/** Midnight (shop time zone) of today, as a timestamp. */
+export const startOfToday = () => {
+  const diff = zoneDiffMinutes() * 6e4; // device zone minus shop zone
+  return new Date(nowMs() - diff).setHours(0, 0, 0, 0) + diff;
+};
 
 /** Same djb2-xor hash as the desktop version, so existing passwords keep working. */
 export const hash = (t) => {
@@ -50,7 +59,7 @@ export const PHONE_RE = /^\+?\d{7,15}$/;
 /** Monotonic numeric id (Date.now based, never repeats within a session). */
 let lastId = 0;
 export const uid = () => {
-  const n = Date.now();
+  const n = nowMs();
   lastId = n > lastId ? n : lastId + 1;
   return lastId;
 };
