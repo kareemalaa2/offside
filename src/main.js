@@ -10,6 +10,7 @@ import { toast, $ } from './presentation/ui.js';
 import { startApp, render, applyRemote } from './presentation/app.js';
 import { showLogin, hideLogin } from './presentation/login.js';
 import { registerForPush } from './presentation/alerts.js';
+import { syncClock, zoneDiffMinutes } from './core/clock.js';
 
 const local = new LocalStorageRepository();
 const cloud = new CloudRepository(firebaseConfig, SHOP_ID);
@@ -25,6 +26,29 @@ ctx.svc = createServices(store);
 ctx.cloud = cloud;
 
 requestPersistentStorage();
+
+/* ---------- shared clock: correct this device's clock with internet time ---------- */
+function clockWarning(offset) {
+  const off = Math.abs(offset) > 2 * 6e4;
+  const zone = zoneDiffMinutes() !== 0;
+  let bar = $('#clock-warn');
+  if (!off && !zone) return bar?.remove();
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'clock-warn';
+    bar.className = 'clock-warn';
+    document.body.prepend(bar);
+  }
+  bar.innerHTML = `⚠️ ساعة الجهاز ده ${zone ? 'على منطقة زمنية غلط' : 'مش مظبوطة'} – البرنامج بيصلح الوقت لوحده، بس ظبط الجهاز: الإعدادات ← الوقت واللغة ← المنطقة الزمنية (UTC+02:00) القاهرة + ضبط الوقت تلقائي.
+    <button class="btn sm" onclick="this.parentNode.remove()">✕</button>`;
+}
+const resyncClock = () => syncClock().then((o) => {
+  clockWarning(o);
+  if (ctx.S) render();
+});
+resyncClock();
+setInterval(resyncClock, 10 * 60e3);
+document.addEventListener('visibilitychange', () => !document.hidden && resyncClock());
 
 let started = false;
 const setSync = ({ offline, pending }) => {
