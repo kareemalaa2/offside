@@ -21,6 +21,16 @@ export const salesService = (store) => ({
     });
   },
 
+  /** Change how a direct sale was paid (cash / InstaPay / not paid yet). */
+  setPayment(id, pay) {
+    store.commit((S) => {
+      const x = S.sales.find((y) => y.id === id);
+      if (!x) return;
+      x.pay = pay;
+      x.paidAt = pay === 'unpaid' ? null : nowMs();
+    });
+  },
+
   remove(id) {
     store.commit((S) => {
       const x = S.sales.find((y) => y.id === id);
