@@ -1,11 +1,12 @@
 // Presentation: all dialogs that act on a single session.
-import { esc, fmt, dur, num } from '../../core/utils.js';
+import { esc, fmt, dur, num, clockHM } from '../../core/utils.js';
 import { MODE, PAY, TIER } from '../../core/labels.js';
 import { rateFor, playCost, sessionTotal, elapsed, drinksTotal } from '../../domain/pricing.js';
 import { findSession, findDevice, sessionNo } from '../../domain/period.js';
 import { ctx, ui } from '../context.js';
 import { openModal, setModalBody, hideModal, toast, $, $$, shareText } from '../ui.js';
 import { invoiceHtml, invoiceText, options } from '../components.js';
+import { now as nowMs } from '../../core/clock.js';
 
 const S = () => ctx.S;
 const sess = (d) => findSession(S(), +d.id);
@@ -53,8 +54,7 @@ const chosenAgo = () => Math.min(Math.max(num($('#ago')?.value), 0), 240);
 function updateAgo() {
   const m = chosenAgo();
   $$('.ago-chip').forEach((b) => b.classList.toggle('r', +b.dataset.v === m));
-  const t = new Date(Date.now() - m * 6e4);
-  const at = `${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`;
+  const at = clockHM(nowMs() - m * 6e4);
   $('#agoNote').textContent = m ? `العداد هيبدأ من ${m} دقيقة (الساعة ${at}) ويتحسب من وقتها.` : 'العداد هيبدأ من دلوقتي.';
 }
 function highlightChips() {

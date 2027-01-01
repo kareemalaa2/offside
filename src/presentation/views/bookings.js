@@ -6,11 +6,12 @@ import { ctx, ui } from '../context.js';
 import { $, toast, openModal, hideModal } from '../ui.js';
 import { table } from '../components.js';
 import { openStart } from './sessionDialogs.js';
+import { now as nowMs } from '../../core/clock.js';
 
 const FILTERS = [['wait', 'المنتظرة'], ['came', 'اللي حضرت'], ['cancel', 'الملغية'], ['all', 'الكل']];
 
 function bookingsTable() {
-  const now = Date.now();
+  const now = nowMs();
   const L = ctx.S.books.filter((b) => ui.bookFilter === 'all' || b.st === ui.bookFilter).sort((a, b) => a.at - b.at);
   return table(
     ['الموعد', 'الغرفة', 'العميل', 'الرقم', 'الحالة', 'ملاحظة', ''],
@@ -43,7 +44,7 @@ export function render() {
         <div><label>الغرفة / الجهاز</label><input id="bkr" list="rl"><datalist id="rl">${S.devices.map((d) => `<option value="${esc(d.name)}">`).join('')}</datalist></div>
         <div><label>اسم العميل</label><input id="bkn" list="cl2" data-change="bookingNameFill"><datalist id="cl2">${S.custs.map((c) => `<option value="${esc(c.name)}">${esc(c.phone)}</option>`).join('')}</datalist></div>
         <div><label>رقم العميل</label><input id="bkp" type="tel" inputmode="tel"></div>
-        <div><label>الموعد</label><input id="bkd" type="datetime-local" value="${toLocalInput(Date.now() + 36e5)}"></div>
+        <div><label>الموعد</label><input id="bkd" type="datetime-local" value="${toLocalInput(nowMs() + 36e5)}"></div>
         <div class="grow"><label>ملاحظة</label><input id="bkt" class="w100"></div>
         <button class="btn r" data-act="addBooking">حفظ الحجز</button>
       </div></div>

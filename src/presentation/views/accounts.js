@@ -7,10 +7,11 @@ import { sessionNo } from '../../domain/period.js';
 import { ctx } from '../context.js';
 import { $, toast } from '../ui.js';
 import { bars, stat, table, options } from '../components.js';
+import { now as nowMs } from '../../core/clock.js';
 
 export function render() {
   const S = ctx.S;
-  const now = Date.now();
+  const now = nowMs();
   const td = dayKey(now);
   const wk = dayKey(now - 6 * 864e5);
   const mo = td.slice(0, 7);

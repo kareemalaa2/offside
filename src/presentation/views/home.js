@@ -8,6 +8,7 @@ import { upcomingBookings } from '../../domain/customers.js';
 import { ctx, ui } from '../context.js';
 import { $, $$, toast } from '../ui.js';
 import { stat, secretStat, options } from '../components.js';
+import { now as nowMs } from '../../core/clock.js';
 
 /* ---------- banners ---------- */
 export const lowStockBanner = (S) => {
@@ -141,7 +142,7 @@ function extrasHtml(S, sales, exps) {
 
 export function render() {
   const S = ctx.S;
-  const now = Date.now();
+  const now = nowMs();
   const { p, sales, exps } = periodData(S, now);
   const run = runningSessions(S);
   return `${lowStockBanner(S)}${bookingBanner(S)}
@@ -155,7 +156,7 @@ export function render() {
 /** Called every second: patch only the changing text instead of rebuilding the page. */
 export function live() {
   const S = ctx.S;
-  const now = Date.now();
+  const now = nowMs();
   const st = $('#home-stats');
   if (st) st.innerHTML = statsHtml(S, now);
   for (const card of $$('[data-sid]')) {

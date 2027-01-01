@@ -3,6 +3,7 @@ import { HISTORY_KINDS } from '../../domain/history.js';
 import { CONFIRM_WORD } from '../../application/services/history.js';
 import { ctx } from '../context.js';
 import { $, $$, toast, openModal, hideModal } from '../ui.js';
+import { now as nowMs } from '../../core/clock.js';
 
 export const cleanupBox = () => `<div class="box danger-box"><b>🗑 حذف السجلات والبيانات</b>
   <p class="sm mut">مسح السجل القديم أو أي بيانات (جلسات منتهية، مبيعات، مصروفات، خزنة، مخزون، حجوزات، عملاء) – كله أو اللي أقدم من تاريخ معيّن. بيطلب باسورد الإدارة، والمسح بيتشال من كل الأجهزة.</p>
@@ -54,7 +55,7 @@ export const cleanupActions = {
         <button class="btn g" data-act="closeModal">إلغاء</button>
       </div>`);
     // default date: start of this month
-    const d = new Date();
+    const d = new Date(nowMs());
     $('#cleanBefore').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
     refreshCounts();
   },
