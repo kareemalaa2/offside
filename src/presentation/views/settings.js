@@ -62,6 +62,7 @@ export function render() {
     <div><label>تقريب المبلغ لأعلى جنيه</label><select class="w100" data-change="setCeil">${options([['1', 'مفعّل'], ['0', 'متوقف']], st.ceil === false ? '0' : '1')}</select></div>
     <div><label>حد أدنى للمحاسبة (دقائق)</label><input type="number" inputmode="numeric" min="0" class="w100" value="${st.minMin}" data-change="setSettingNum" data-k="minMin"></div>
     <div><label>تنبيه قبل انتهاء الجلسة (دقائق)</label><input type="number" inputmode="numeric" min="0" class="w100" value="${st.alert}" data-change="setSettingNum" data-k="alert"></div>
+    <div><label>قفل الجلسة تلقائي لما وقتها يخلص</label><select class="w100" data-change="setAutoEnd">${options([['1', 'مفعّل'], ['0', 'متوقف']], st.autoEnd === false ? '0' : '1')}</select></div>
   </div></div>
 
   <div class="box"><b>الأجهزة</b>
@@ -108,6 +109,7 @@ export const actions = {
     if (d.k === 'shop') ctx.render();
   },
   setSettingNum: (d, el) => ctx.svc.settings.set(d.k, num(el.value)),
+  setAutoEnd: (d, el) => ctx.svc.settings.set('autoEnd', el.value === '1'),
   setCeil: (d, el) => ctx.svc.settings.set('ceil', el.value === '1'),
   setPrice: (d, el) => ctx.svc.settings.setPrice(d.t, d.m, el.value, d.tier),
   setDevice: (d, el) => ctx.svc.settings.setDevice(d.id, d.k, el.type === 'checkbox' ? el.checked : el.value),
