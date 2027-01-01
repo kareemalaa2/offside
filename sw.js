@@ -1,6 +1,6 @@
 // Service worker: makes the app open and work with no internet.
 // Bump VERSION whenever you change any file so phones pick up the update.
-const VERSION = 'offside-v2.10.0';
+const VERSION = 'offside-v2.11.0';
 const SHELL = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   './icons/apple-touch-icon.png',
   './src/main.js',
   './src/core/utils.js',
+  './src/core/clock.js',
   './src/core/labels.js',
   './src/data/defaults.js',
   './src/data/migrations.js',
